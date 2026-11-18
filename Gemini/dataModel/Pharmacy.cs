@@ -11,6 +11,8 @@
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
 
+
+
         public ICollection<User> users { get; set; } = new List<User>();
         public ICollection<PharmacyInventory> inventory { get; set; } = new List<PharmacyInventory>();
         public ICollection<Sale> sales { get; set; } = new List<Sale>();
