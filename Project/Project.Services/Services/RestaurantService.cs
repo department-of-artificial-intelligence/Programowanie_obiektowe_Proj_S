@@ -1,15 +1,18 @@
 ﻿
+using Mapster;
 using Project.Model;
+using Project.Services.DTOs;
 using Project.Services.Interfaces;
 
 namespace Project.Services.Services
 {
     public class RestaurantService : IRestaurantService
     {
-        public void AddEmployee(Restaurant restaurant, Employee employee)
+        public void AddEmployee(Restaurant restaurant, CreateEmployeeDto employee)
         {
             ArgumentNullException.ThrowIfNull(employee, nameof(employee));
-            restaurant.Employees.Add(employee);
+            var employeeMapped = employee.Adapt<Employee>();
+            restaurant.Employees.Add(employeeMapped);
         }
 
         public bool RemoveEmployee(Restaurant restaurant, string firstName, string lastName)
@@ -26,17 +29,20 @@ namespace Project.Services.Services
             }
         }
 
-        public void AddDish(Restaurant restaurant, Dish dish)
+        public void AddDish(Restaurant restaurant, CreateDishDto dish)
         {
             ArgumentNullException.ThrowIfNull(dish, nameof(dish));
-            restaurant.Menu.Add(dish);
+            var dishMapped = dish.Adapt<Dish>();
+            restaurant.Menu.Add(dishMapped);
+            
         }
 
         // TODO!!!
         // CreateOrder(customer, items)
-        public List<Dish> GetAvailableDishes(Restaurant restaurant)
+        public List<DishDto> GetAvailableDishes(Restaurant restaurant)
         {
-            return restaurant.Menu;
+            var menuMapped = restaurant.Menu.Adapt<List<DishDto>>();
+            return menuMapped;
         }
     }
 }

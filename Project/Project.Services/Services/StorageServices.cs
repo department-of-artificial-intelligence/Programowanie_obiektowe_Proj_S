@@ -1,5 +1,6 @@
 ﻿using Project.Model;
 using Project.Model.DataModels;
+using Project.Services.DTOs;
 using Project.Services.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -14,15 +15,28 @@ namespace Project.Services.Services;
     public void AddStock(Storage storage, Ingridient ingridient, decimal quantity)
     {
         ArgumentNullException.ThrowIfNull(ingridient);
-        ArgumentNullException.ThrowIfNull(quantity);
+        ArgumentNullException.ThrowIfNull(storage);
         if (quantity <= 0)
             throw new ArgumentOutOfRangeException(nameof(quantity), "Nie może być <=0");
-        StockItem item = new StockItem(ingridient, quantity);
-        storage.StockItems.Add(item);
+        
+        StockItem? foundedStock = storage.StockItems
+        .Find(i => i.Ingridient.Id == ingridient.Id);
+        if (foundedStock != null)
+        {
+            foundedStock.Quantity += quantity;
+        } else
+        {
+            StockItem item = new StockItem(ingridient, quantity);
+            storage.StockItems.Add(item);
+        }
+        
     }
     public void UseStock(Storage storage, Ingridient ingridient, decimal quantity)
 
     {
+        ArgumentNullException.ThrowIfNull(ingridient);
+        if (quantity < 0)
+            throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity can`t be < 0");
         StockItem? foundedStockItem = storage.StockItems.Find(i => i.Ingridient.Name == ingridient.Name);
         ArgumentNullException.ThrowIfNull(foundedStockItem);
         if (foundedStockItem.Quantity - quantity < 0)

@@ -1,5 +1,6 @@
 ﻿using Project.Model;
 using Project.Model.DataModels;
+using Project.Services.DTOs;
 
 namespace Project.Services.Interfaces;
 
@@ -7,7 +8,7 @@ public interface IOrderService
 {
     decimal ProcessOrder(Order order);
 
-    void AddItem(Order order, Dish dish, int quantity);
+    void AddItem(Order order, DishDto dish, int quantity);
 
     void RemoveItem(Order order, int dishId);
 

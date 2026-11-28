@@ -1,5 +1,7 @@
-﻿using Project.Model;
+﻿using Mapster;
+using Project.Model;
 using Project.Model.DataModels;
+using Project.Services.DTOs;
 using Project.Services.Interfaces;
 
 
@@ -25,24 +27,27 @@ namespace Project.Services.Services
                 }
             }
 
+            ingridients = ingridients
+                .GroupBy(i => i.ingridient.Id)
+                .Select(g => (
+                    ingridient: g.First().ingridient,
+                    quintity: g.Sum(i => i.quintity)
+                 ))
+                .ToList();
+
 
             foreach (var ingridientItem in ingridients)
             {
                 StockItem? foundedItem = storage.StockItems
-                    .Find(i => i.Ingridient.Id == ingridientItem.ingridient.Id && i.Ingridient.Name == ingridientItem.ingridient.Name);
+                    .Find(i => i.Ingridient.Id == ingridientItem.ingridient.Id);
+
                 if (foundedItem == null)
-                    throw new InvalidOperationException("ingridient doesn`t exist in storage");
+                    throw new InvalidOperationException(
+                        "ingridient doesn't exist in storage");
 
-            }
-
-            foreach (var ingridientItem in ingridients)
-            {
-                StockItem? foundedItem = storage.StockItems
-                    .Find(i => i.Quantity < ingridientItem.quintity);
-                if (foundedItem != null)
-                {
-                    throw new InvalidOperationException("not enough ingridients in storage");
-                }
+                if (foundedItem.Quantity < ingridientItem.quintity)
+                    throw new InvalidOperationException(
+                        "not enough ingridients in storage");
             }
 
 
@@ -65,7 +70,7 @@ namespace Project.Services.Services
 
         }
 
-        public void CancelOrder(Order order)
+        public void Cancel(Order order)
         {
             if (order.Status == OrderStatus.Done)
                 throw new InvalidOperationException("Order is already Done");
@@ -73,14 +78,21 @@ namespace Project.Services.Services
                 throw new InvalidOperationException("Order is already Canceled");
 
             order.Status = OrderStatus.Canceled;
-    }
+        }
 
-        public void AddItem(Order order, Dish dish, int quantity)
+        public void AddItem(Order order, DishDto dish, int quantity)
         {
             ArgumentNullException.ThrowIfNull(dish);
             if (quantity <= 0)
                 throw new ArgumentOutOfRangeException("quantity can`t be < 1");
-            order.Items.Add(new OrderItem(dish, quantity));
+
+            var foundDish = order.Place.Menu
+                .Find(d => d.Id == dish.Id);
+
+            if (foundDish == null)
+                throw new InvalidOperationException("Dish doesn't exist");
+
+            order.Items.Add(new OrderItem(foundDish, quantity));
 
         }
 
@@ -102,9 +114,6 @@ namespace Project.Services.Services
             order.Status = status;
         }
 
-        public void Cancel(Order order)
-        {
-            order.Status = OrderStatus.Canceled;
-        }
+
     }
 }

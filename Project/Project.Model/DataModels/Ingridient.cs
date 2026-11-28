@@ -8,7 +8,7 @@ namespace Project.Model.DataModels
 {
     public class Ingridient
     {
-        public int Id { get; }
+        public int Id { get; set; }
         public string Name { get; set; }
         public string Unit {  get; set; }
         public decimal UnitPrice { get; set; }
