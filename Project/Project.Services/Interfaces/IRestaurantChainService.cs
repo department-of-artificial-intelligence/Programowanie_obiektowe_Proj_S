@@ -1,14 +1,16 @@
-﻿using Project.Model;
+﻿
+using Project.Model;
+using Project.Services.DTOs;
 
 namespace Project.Services.Interfaces;
 
 public interface IRestaurantChainService
 {
-    void AddCity(RestaurantChain restaurantChain, City city);
+    void AddCity(RestaurantChain restaurantChain, CreateCityDto city);
 
-    List<Restaurant>? FindRestaurants(
+    List<RestaurantDto>? FindRestaurants(
         RestaurantChain restaurantChain,
         string cityName);
 
-    List<City> GetAllCities(RestaurantChain restaurantChain);
+    List<CityDto> GetAllCities(RestaurantChain restaurantChain);
 }

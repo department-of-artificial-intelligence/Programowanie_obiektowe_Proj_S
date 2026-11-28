@@ -1,23 +1,27 @@
 ﻿
+using Mapster;
 using Project.Model;
+using Project.Services.DTOs;
 using Project.Services.Interfaces;
 
 namespace Project.Services.Services
 {
     public class RestaurantChainService : IRestaurantChainService
     {
-        public void AddCity(RestaurantChain restaurantChain, City city)
+        public void AddCity(RestaurantChain restaurantChain, CreateCityDto city)
         {
-            restaurantChain.Cities.Add(city);
+            var cityMapped = city.Adapt<City>();
+            restaurantChain.Cities.Add(cityMapped);
         }
 
-        public List<Restaurant>? FindRestaurants(RestaurantChain restaurantChain, string cityName)
+        public List<RestaurantDto>? FindRestaurants(RestaurantChain restaurantChain, string cityName)
         {
             City? foundedCity = restaurantChain.Cities.Find(city => city.Name == cityName);
 
             if (foundedCity != null)
             {
-                return foundedCity.Restaurants;
+                var restaurantsMapped = foundedCity.Restaurants.Adapt<List<RestaurantDto>>();
+                return restaurantsMapped;
             }
             else
             {
@@ -25,11 +29,12 @@ namespace Project.Services.Services
             }
         }
 
-        public List<City> GetAllCities(RestaurantChain restaurantChain)
+        public List<CityDto> GetAllCities(RestaurantChain restaurantChain)
         {
             ArgumentNullException.ThrowIfNull(restaurantChain);
 
-            return restaurantChain.Cities;
+            var mappedCities = restaurantChain.Cities.Adapt<List<CityDto>>();
+            return mappedCities;
         }
     }
 }

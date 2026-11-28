@@ -1,5 +1,6 @@
 ﻿using Project.Model;
 using Project.Model.DataModels;
+using Project.Services.DTOs;
 
 namespace Project.Services.Interfaces;
 
@@ -9,7 +10,7 @@ public interface IDishService
 
     void AddIngredient(
         Dish dish,
-        DishIngridient ingridient);
+        CreateDishIngridientDto ingridient);
 
     decimal CalculateCost(Dish dish);
 }

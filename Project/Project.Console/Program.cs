@@ -1,8 +1,10 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Project.Model;
 using Project.Model.DataModels;
+using Project.Services.DTOs;
 using Project.Services.Interfaces;
 using Project.Services.Services;
+using System.Xml.Linq;
 
 namespace Project
 {
@@ -29,14 +31,14 @@ namespace Project
 
             RestaurantChain chain = new("My Restaurant Chain");
 
-            City warsaw = new("Warszawa");
-            City krakow = new("Kraków");
+            CreateCityDto warsaw = new CreateCityDto { Name = "Warszawa" };
+            CreateCityDto krakow = new CreateCityDto { Name = "Kraków" };
 
 
             chainService.AddCity(chain, warsaw);
             chainService.AddCity(chain, krakow);
 
-            foreach (City city in chainService.GetAllCities(chain))
+            foreach (var city in chainService.GetAllCities(chain))
             {
                 Console.WriteLine(city.Name);
             }

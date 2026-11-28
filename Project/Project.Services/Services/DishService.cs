@@ -1,5 +1,7 @@
-﻿using Project.Model;
+﻿using Mapster;
+using Project.Model;
 using Project.Model.DataModels;
+using Project.Services.DTOs;
 using Project.Services.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -18,10 +20,11 @@ namespace Project.Services.Services
             dish.Price = price;
         }
 
-        public void AddIngredient(Dish dish, DishIngridient ingridient)
+        public void AddIngredient(Dish dish, CreateDishIngridientDto ingridient)
         {
             ArgumentNullException.ThrowIfNull(ingridient, nameof(ingridient));
-            dish.Ingridients.Add(ingridient);
+            var ingridientMapped = ingridient.Adapt<DishIngridient>();
+            dish.Ingridients.Add(ingridientMapped);
         }
         public decimal CalculateCost(Dish dish)
         {
