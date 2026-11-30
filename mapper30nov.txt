@@ -1,0 +1,10 @@
+mapper
+ORM
+
+zamiana bazy danych na aplikacje i aplikacje na baze
+
+wyrazenia lambda sa tlumaczone na sql
+
+interface iqureyable nie ienumerable
+uzyawac expression zamiast ... zeby nie pobierac calej bazy
+
