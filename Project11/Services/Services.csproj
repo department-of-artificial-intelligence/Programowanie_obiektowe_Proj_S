@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="DTO\Branch\" />
+    <Folder Include="DTO\Car\" />
+    <Folder Include="DTO\CarStatus\" />
+    <Folder Include="DTO\Customer\" />
+    <Folder Include="DTO\Employee\" />
+    <Folder Include="DTO\Person\" />
+    <Folder Include="Extensions\" />
+    <Folder Include="Interfaces\" />
+    <Folder Include="Mapping\" />
+    <Folder Include="Services\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Project1\Project1.csproj" />
+  </ItemGroup>
+
+</Project>
