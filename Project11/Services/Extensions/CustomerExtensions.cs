@@ -3,10 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Project1.Model;
 
 namespace Services.Extensions
 {
-    internal class CustomerExtensions
+    public static class CustomerExtensions
     {
+        public static void Displayinfo(Customer customer)
+        {
+            Console.WriteLine($"CustomerInfo:{customer.FirstName}/{customer.LastName}/{customer.Email}/{customer.PhoneNumber}/{customer.DriverLicense}");
+        }
     }
 }
