@@ -9,7 +9,7 @@ namespace Services.Extensions
 {
     public static class CarExtensions
     {
-        public static void DisplayInfo(Car car)
+        public static void DisplayInfo(this Car car)
         {
             Console.WriteLine($"CarInfo:{car.Id}/{car.Model}/{car.EnginePower}/{car.PricePerHour}/{car.Status}");
         }
