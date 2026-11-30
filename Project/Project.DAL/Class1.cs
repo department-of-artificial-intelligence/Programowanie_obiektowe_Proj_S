@@ -1,7 +1,28 @@
-﻿namespace Project.DAL
+﻿using Microsoft.EntityFrameworkCore;
+using Project.Model;
+using Project.Model.DataModels;
+
+namespace Project.DAL
 {
-    public class Class1
+    public class ApplicationDbContext : DbContext
     {
-        //Nie obowiązkowo nie robimy!!!!!!!!!!!!!!!!!
+        public DbSet<City> Citites { get; set; }
+        public DbSet<Customer> Customers { get; set; }
+        public DbSet<Dish> Dishs { get; set; }
+        public DbSet<DishIngridient> DishIngridients { get; set; }
+        public DbSet<Employee> Employees { get; set; }
+        public DbSet<Ingridient> Ingridients { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<Restaurant> Restaurants { get; set; }
+        public DbSet<RestaurantChain> RestaurantChains { get; set; }
+        public DbSet<StockItem> StockItems { get; set; }
+        public DbSet<Storage> Storages { get; set; }
+
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+        {
+
+        }
     }
 }
+
