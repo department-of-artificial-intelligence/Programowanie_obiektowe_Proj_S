@@ -12,5 +12,7 @@ namespace Models
         public DateTime Date { get; set; }
         public bool IsRecurring { get; set; }
         public Category Category { get; set; }
+        //koment
+
     }
 }
