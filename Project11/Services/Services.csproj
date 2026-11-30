@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Model\Model.csproj" />
-    <ProjectReference Include="..\Project1\Project1.csproj" />
   </ItemGroup>
 
 </Project>
