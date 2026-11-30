@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/JobOffers.DAL/JobOffers.DAL.csproj" />
+    <Project Path="src/JobOffers.DTO/JobOffers.DTO.csproj" />
+    <Project Path="src/JobOffers.Logic/JobOffers.Logic.csproj" />
+    <Project Path="src/JobOffers.Model/JobOffers.Model.csproj" />
+    <Project Path="src/JobOffers.UI.ConsoleApp/JobOffers.UI.ConsoleApp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/JobOffers.Tests/JobOffers.Tests.csproj" />
+  </Folder>
+</Solution>
