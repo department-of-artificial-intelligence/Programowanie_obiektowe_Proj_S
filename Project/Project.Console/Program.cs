@@ -1,48 +1,23 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Project.DAL;
 using Project.Model;
-using Project.Model.DataModels;
-using Project.Services.DTOs;
-using Project.Services.Interfaces;
-using Project.Services.Services;
-using System.Xml.Linq;
+using System;
 
-namespace Project
+IHost _host = Host.CreateDefaultBuilder().ConfigureServices((context, services) =>
 {
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            var services = new ServiceCollection()
-            .AddTransient<ICityService, CityService>()
-            .AddTransient<IDishIngridientService, DishIngridientService>()
-            .AddTransient<IDishService, DishService>()
-            .AddTransient<IEmployeeService, EmployeeService>()
-            .AddTransient<IIngridientService, IngridientService>()
-            .AddTransient<IOrderService, OrderServices>()
-            .AddTransient<IRestaurantChainService, RestaurantChainService>()
-            .AddTransient<IRestaurantService, RestaurantService>()
-            .AddTransient<IStockItemService, StockItemService>()
-            .AddTransient<IStorageService, StorageServices>()
-            .BuildServiceProvider();
+    var cns = context.Configuration.GetConnectionString("DefaultConnection");
+    services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(cns));
+}).Build();
 
-
-            IRestaurantChainService chainService =
-                services.GetRequiredService<IRestaurantChainService>();
-
-            RestaurantChain chain = new("My Restaurant Chain");
-
-            CreateCityDto warsaw = new CreateCityDto { Name = "Warszawa" };
-            CreateCityDto krakow = new CreateCityDto { Name = "Kraków" };
-
-
-            chainService.AddCity(chain, warsaw);
-            chainService.AddCity(chain, krakow);
-
-            foreach (var city in chainService.GetAllCities(chain))
-            {
-                Console.WriteLine(city.Name);
-            }
-
-        }
-    }
+var context = _host.Services.GetService<ApplicationDbContext>();
+if (context != null)
+{
+    context.Database.Migrate();
+    context.Database.EnsureCreated();
+    Customer person = new Customer(1, "Oliwer", "1232131231", 0);
+    context.Customers.Add(person);
+    context.SaveChanges();
 }

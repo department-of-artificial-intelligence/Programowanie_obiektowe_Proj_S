@@ -8,24 +8,25 @@ namespace Project.Model.DataModels
 {
     public class StockItem
     {
-        public Ingridient Ingridient { get; set; }
+        public int Id { get; set; }
+
+        public int IngridientId { get; set; }
+        public Ingridient Ingridient { get; set; } = null!;
+
         public decimal Quantity { get; set; }
 
+        public StockItem() { }
 
-        public StockItem(Ingridient ingridient, decimal quantity) 
+        public StockItem(Ingridient ingridient, decimal quantity)
         {
             Ingridient = ingridient;
+            IngridientId = ingridient.Id;
             Quantity = quantity;
-           
         }
 
         public bool IsLowStock()
         {
-            if (Quantity < 10) return true;
-            return false;
+            return Quantity < 10;
         }
-
-
-
     }
 }

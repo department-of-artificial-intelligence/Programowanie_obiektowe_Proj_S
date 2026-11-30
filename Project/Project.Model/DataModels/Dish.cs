@@ -8,12 +8,14 @@ namespace Project.Model
     public class Dish
     {
         public int Id { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
         public decimal Price { get; set; }
-        public string PortionSize { get; set; }
-        public List<DishIngridient> Ingridients { get; set; }
+        public string PortionSize { get; set; } = string.Empty;
+        public List<DishIngridient> Ingridients { get; set; } = new();
         public bool IsAvailable { get; set; }
+
+        public Dish() { }
 
         public Dish(int id, string name, string description, decimal price, string portionSize, List<DishIngridient> ingridients, bool isAvailable)
         {
@@ -28,9 +30,9 @@ namespace Project.Model
 
         public override string ToString()
         {
-            
-            var ingredientsList = string.Join("\n  - ", Ingridients.Select(i => $"{i.Ingridient.Name} ({i.Quantity} {i.Ingridient.Unit})"));
-            
+            var ingredientsList = Ingridients != null && Ingridients.Count > 0
+                ? string.Join("\n  - ", Ingridients.Select(i => $"{i.Ingridient?.Name ?? "Brak"} ({i.Quantity} {i.Ingridient?.Unit ?? ""})"))
+                : "Brak składników";
 
             return
 $@"----------------------------------------
@@ -40,8 +42,7 @@ Cena sprzedaży: {Price}
 Wielkość porcji: {PortionSize}
 Dostępność: {(IsAvailable ? "Dostępne" : "Niedostępne")}
 Składniki:
-  - {ingredientsList}";
+- {ingredientsList}";
         }
-
     }
 }

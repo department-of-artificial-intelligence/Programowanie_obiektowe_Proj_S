@@ -7,6 +7,7 @@ namespace Project.Model
 {
     public class Storage
     {
+        public int Id { get; set; }
         public List<StockItem> StockItems { get; set; }
         public decimal MaxCapacity { get; set; }
 
