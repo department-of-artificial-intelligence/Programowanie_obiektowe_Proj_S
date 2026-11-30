@@ -29,12 +29,12 @@ namespace Lab1
         }
 
         //pole statyczne
-        private static int carCount = 0;
+        private static int _carsCount = 0;
         //właściwość statyczna
-        public static int CarCount
+        public static int CarsCount
         {
-            get { return carCount; }
-            private set { carCount = value; }
+            get { return _carsCount; }
+            private set { _carsCount = value; }
         }
 
         //konstruktor parametryczny
@@ -46,7 +46,7 @@ namespace Lab1
             _engineVolume = engineVolume;
             _avgConsump = avgConsump;
             _registrationNumber = registrationNumber;
-            carCount++;
+            CarsCount++;
         }
         //konstruktor domyślny (łańcuchowe wywołanie)
         public Car() : this(string.Empty, string.Empty, 0, 0, 0, string.Empty) { }
@@ -71,7 +71,8 @@ namespace Lab1
 
     }
 
-    class Garage {
+    class Garage
+    {
         private List<Car>? _cars;
         private string? _address;
         private int _capacity;
@@ -79,10 +80,11 @@ namespace Lab1
         public string? Address { get { return _address; } set { _address = value; } }
         public int Capacity { get { return _capacity; } set { _capacity = value; } }
 
-        //public int CarCount { get { return _cars.Count; } }
-        public int CarCount { get { return _cars?.Count ?? 0; } }
+        //public int CarsCount { get { return _cars.Count; } }
+        public int CarsCount { get { return _cars?.Count ?? 0; } }
 
-        public Garage(string address, int capacity) {
+        public Garage(string address, int capacity)
+        {
             _address = address;
             _capacity = capacity;
             _cars = new List<Car>(_capacity);
@@ -90,9 +92,11 @@ namespace Lab1
         public Garage() : this(string.Empty, 0) { }
 
         //metoda dodawania samochodu
-        public bool CarIn(Car car) {
+        public bool CarIn(Car car)
+        {
             if (car == null || _cars?.Count >= _capacity) return false;
-            foreach(Car c in _cars){
+            foreach (Car c in _cars)
+            {
                 if (c.Equals(car)) return false;
             }
             _cars.Add(car);
@@ -136,7 +140,8 @@ namespace Lab1
             return _cars.Count == 0 ? 0 : sum / _cars.Count;
         }
 
-        public List<Car>? GetCarsByBrand(string? typ) { 
+        public List<Car>? GetCarsByBrand(string? typ)
+        {
             return _cars?.Where(c => c.Brand == typ).ToList();
         }
 
@@ -151,14 +156,15 @@ namespace Lab1
         }
 
     }
-    class Person {
+    class Person
+    {
         private List<Car> _cars;
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string Address { get; set; }
         public int CarsCount { get { return _cars.Count; } }
 
-        public static int MaxCarCount { get; private set; } = 3;
+        public static int MaxCarsCount { get; private set; } = 3;
 
 
         public Person(string firstName, string lastName, string address)
@@ -171,13 +177,14 @@ namespace Lab1
 
         public Person(List<Car> cars, string firstName, string lastName, string address)
         {
-            if (cars.Count <= MaxCarCount)
+            if (cars.Count <= MaxCarsCount)
             {
                 _cars = new List<Car>(cars);
             }
-            else {
-                Console.WriteLine($"(Nie udało się przypisać wszystkich aut do osoby, ponieważ jest ich za dużo. Maksymalnie: {MaxCarCount}.)");
-                _cars = cars.Take(MaxCarCount).ToList(); //nauczyc sie metod list
+            else
+            {
+                Console.WriteLine($"(Nie udało się przypisać wszystkich aut do osoby, ponieważ jest ich za dużo. Maksymalnie: {MaxCarsCount}.)");
+                _cars = cars.Take(MaxCarsCount).ToList(); //nauczyc sie metod list
             }
 
             FirstName = firstName;
@@ -186,11 +193,12 @@ namespace Lab1
 
         }
 
-        public Person() : this([], string.Empty, string.Empty, string.Empty){}
+        public Person() : this([], string.Empty, string.Empty, string.Empty) { }
 
-        public bool AddCar(Car car) {
+        public bool AddCar(Car car)
+        {
 
-            if (car == null || _cars.Count >= MaxCarCount) return false;
+            if (car == null || _cars.Count >= MaxCarsCount) return false;
             foreach (Car c in _cars)
             {
                 if (c.Equals(car)) return false;
@@ -199,7 +207,8 @@ namespace Lab1
             return true;
         }
 
-        public Car? RemoveCar(string registrationNumber) {
+        public Car? RemoveCar(string registrationNumber)
+        {
             foreach (Car c in _cars)
             {
                 if (c.RegistrationNumber == registrationNumber)
@@ -211,11 +220,13 @@ namespace Lab1
             return null;
         }
 
-        public bool RemoveCar(Car car) {
+        public bool RemoveCar(Car car)
+        {
             return _cars.Remove(car);
         }
 
-        public override string ToString() {
+        public override string ToString()
+        {
             string s = string.Format("Osoba: {0} {1}/{2}/{3}/posiadane samochody:\n",
             FirstName, LastName, Address, CarsCount);
 
@@ -258,8 +269,8 @@ namespace Lab1
             Console.WriteLine($"Zużycie paliwa dla {roadLength} km: {fuelConsumption} litrów");
             double tripCost = car2.CalculateCostOfTheTrip(roadLength, petrolCost);
             Console.WriteLine($"Koszt paliwa dla {roadLength} km: {tripCost} PLN");
-            //Testowanie statycznej zmiennej CarCount
-            Console.WriteLine($"Liczba samochodów stworzonych: {Car.CarCount}"); //Powinna wynosić 3
+            //Testowanie statycznej zmiennej CarsCount
+            Console.WriteLine($"Liczba samochodów stworzonych: {Car.CarsCount}"); //Powinna wynosić 3
             //Testowanie metody ToString()
             Console.WriteLine("Opis samochodu car3: " + car3);
 
@@ -278,7 +289,7 @@ namespace Lab1
             Garage garage = new Garage("Garaż przy ul. Kwiatowej", 2);
             Console.WriteLine("Adres garażu: " + garage.Address);
             Console.WriteLine("Pojemność garażu: " + garage.Capacity);
-            Console.WriteLine("Liczba samochodów w garażu: " + garage.CarCount);
+            Console.WriteLine("Liczba samochodów w garażu: " + garage.CarsCount);
             //Dodawanie samochodów do garażu
             Console.WriteLine("Dodawanie samochodów do garażu...");
             garage.CarIn(car1);
