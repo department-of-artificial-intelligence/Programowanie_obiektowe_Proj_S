@@ -7,16 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="DTO\Branch\" />
-    <Folder Include="DTO\Car\" />
-    <Folder Include="DTO\CarStatus\" />
-    <Folder Include="DTO\Customer\" />
-    <Folder Include="DTO\Employee\" />
     <Folder Include="DTO\Person\" />
-    <Folder Include="Extensions\" />
-    <Folder Include="Interfaces\" />
-    <Folder Include="Mapping\" />
-    <Folder Include="Services\" />
   </ItemGroup>
 
   <ItemGroup>
