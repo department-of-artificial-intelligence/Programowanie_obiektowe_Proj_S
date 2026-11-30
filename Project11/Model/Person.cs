@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Project1.Model
 {
-    abstract class Person
+    public abstract class Person
     {
         private int _id;
         private string _firstName;

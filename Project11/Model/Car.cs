@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Project1.Model
 {
-    internal class Car
+    public class Car
     {
         private int _id;
         private string _model;
@@ -75,6 +75,7 @@ namespace Project1.Model
             if (Status != CarStatus.Rented) throw new InvalidOperationException("Car is not rented.");
             Status = CarStatus.Available;
         }
+        /*
         public void DisplayInfo()
         {
             Console.WriteLine($"Id: {Id}");
@@ -83,5 +84,6 @@ namespace Project1.Model
             Console.WriteLine($"PricePerHour: {PricePerHour}");
             Console.WriteLine($"Status: {Status}");
         }
+        */
     }
 }

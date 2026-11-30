@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Project1.Model
 {
-    class Employee : Person
+    public class Employee : Person
     {
         private int _employeeNumber;
         private string _position;

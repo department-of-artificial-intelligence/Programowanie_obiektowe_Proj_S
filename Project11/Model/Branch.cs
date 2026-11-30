@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Project1.Model
 {
-   class Branch
+    public class Branch
     {
         private int _id;
         private string _name;
