@@ -3,29 +3,32 @@ using Wypozyczalnia.Logic.Interfaces;
 using Wypozyczalnia.Model;
 using Wypozyczalnia.UI.ConsoleApp;
 
-// Composition root: składamy serwisy i wstrzykujemy zależności
 IRowerService rowerService = new RowerService();
-IWypozyczenieService wypozyczenieService = new WypozyczenieService(rowerService);
+ICennikService cennikService = new CennikService();
+IWypozyczenieService wypozyczenieService = new WypozyczenieService(rowerService, cennikService);
 
 var klient = new Klient("Anna", "anna@example.com");
-var rower = new Rower("NS Bikes");
-rower.Print();
+var stacja = new Stacja("Gdynia Orłowo", "ul. Orłowska 1");
 
-var wypozyczenie = wypozyczenieService.Wypozycz(klient, rower, DateTime.Now, DateTime.Now.AddHours(2));
-rower.Print();
+Rower miejski = new RowerMiejski("NS Bikes", 10m);
+Rower elektryczny = new RowerElektryczny("E-Bike Pro", 15m);
+stacja.Rowery.Add(miejski);
+stacja.Rowery.Add(elektryczny);
+stacja.Print();
 
-Console.WriteLine($"Koniec przed: {wypozyczenie.DataKonca}");
-wypozyczenieService.Przedluz(wypozyczenie, 3);
-Console.WriteLine($"Koniec po: {wypozyczenie.DataKonca}");
+var wypozyczenie = wypozyczenieService.Wypozycz(klient, elektryczny, DateTime.Now, DateTime.Now.AddHours(2));
+elektryczny.Print();
 
 wypozyczenieService.Zakoncz(wypozyczenie);
-rower.Print();
+wypozyczenie.Print();
+wypozyczenie.Platnosc.Print();
 
-// test reguły biznesowej: próba wypożyczenia roweru w naprawie
-rower.Status = StatusRoweru.WNaprawie;
-try {
-    wypozyczenieService.Wypozycz(klient, rower, DateTime.Now, DateTime.Now.AddHours(1));
+miejski.Status = StatusRoweru.WNaprawie;
+try
+{
+    wypozyczenieService.Wypozycz(klient, miejski, DateTime.Now, DateTime.Now.AddHours(1));
 }
-catch (InvalidOperationException ex) {
-    Console.WriteLine($"Blad: {ex.Message}");
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"Błąd: {ex.Message}");
 }
