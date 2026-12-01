@@ -1,5 +1,7 @@
 ﻿namespace Wypozyczalnia.Model;
 
+using Wypozyczalnia.Utils.Abstractions;
+
 public class Stacja : IPrintable {
     public int Id { get; set; }
     public string Nazwa { get; set; } = string.Empty;

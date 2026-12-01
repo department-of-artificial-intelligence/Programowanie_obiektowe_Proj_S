@@ -1,5 +1,7 @@
 ﻿namespace Wypozyczalnia.Model;
 
+using Wypozyczalnia.Utils.Abstractions;
+
 public class Klient : IPrintable{
     public int Id { get; set; }
     public string Imie { get; set; } = string.Empty;

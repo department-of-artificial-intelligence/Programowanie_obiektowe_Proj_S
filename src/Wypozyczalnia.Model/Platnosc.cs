@@ -1,5 +1,6 @@
 ﻿namespace Wypozyczalnia.Model;
 using System;
+using Wypozyczalnia.Utils.Abstractions;
 
 public class Platnosc : IPrintable {
     public int Id { get; set; }

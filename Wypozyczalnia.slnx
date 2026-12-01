@@ -5,6 +5,7 @@
     <Project Path="src/Wypozyczalnia.Logic/Wypozyczalnia.Logic.csproj" />
     <Project Path="src/Wypozyczalnia.Model/Wypozyczalnia.Model.csproj" />
     <Project Path="src/Wypozyczalnia.UI.ConsoleApp/Wypozyczalnia.UI.ConsoleApp.csproj" />
+    <Project Path="src/Wypozyczalnia.Utils/Wypozyczalnia.Utils.csproj" Id="2fec70ac-e514-40ae-b9bf-99f7d98a3f6f" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Wypozyczalnia.Tests/Wypozyczalnia.Tests.csproj" />

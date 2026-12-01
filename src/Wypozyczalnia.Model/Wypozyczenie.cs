@@ -1,5 +1,7 @@
 ﻿namespace Wypozyczalnia.Model;
 
+using Wypozyczalnia.Utils.Abstractions;
+
 public class Wypozyczenie : IPrintable {
     public int Id { get; set; }
 

@@ -1,32 +1,79 @@
-﻿using Wypozyczalnia.Logic;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Wypozyczalnia.Logic;
 using Wypozyczalnia.Logic.Interfaces;
 using Wypozyczalnia.Model;
-using Wypozyczalnia.UI.ConsoleApp;
+using Wypozyczalnia.Utils;
 
-IRowerService rowerService = new RowerService();
-ICennikService cennikService = new CennikService();
-IWypozyczenieService wypozyczenieService = new WypozyczenieService(rowerService, cennikService);
+// ----- kontener DI ---------
+var host = Host.CreateDefaultBuilder(args)
+    .ConfigureServices(services => {
+        services.AddTransient<IRowerService, RowerService>();
+        services.AddTransient<ICennikService, CennikService>();
+        services.AddTransient<IWypozyczenieService, WypozyczenieService>();
+        services.AddTransient<IStatystykiRowerowService, StatystykiRowerowService>();
+        services.AddTransient<IStatystykiWypozyczenService, StatystykiWypozyczenService>();
+    }).Build();
 
-var klient = new Klient("Anna", "anna@example.com");
+var wypozyczenieService = host.Services.GetRequiredService<IWypozyczenieService> ();
+var statystykiRowerow = host.Services.GetRequiredService<IStatystykiRowerowService>();
+var statystykiWypozyczen = host.Services.GetRequiredService<IStatystykiWypozyczenService>();
+
+// ------ dane testowe -----------
+var anna = new Klient("Anna", "anna@example.com");
+var piotr = new Klient("Piotr", "piotr@example.com");
 var stacja = new Stacja("Gdynia Orłowo", "ul. Orłowska 1");
 
-Rower miejski = new RowerMiejski("NS Bikes", 10m);
-Rower elektryczny = new RowerElektryczny("E-Bike Pro", 15m);
-stacja.Rowery.Add(miejski);
-stacja.Rowery.Add(elektryczny);
+List<Rower> rowery = [
+    new RowerMiejski("NS Bikes", 10m),
+    new RowerMiejski("Kross Spade", 8m),
+    new RowerMiejski("Romet", 6m),
+    new RowerElektryczny("E-Bike Pro", 15m),
+    new RowerElektryczny("Ecobike X", 20m),
+];
+
+stacja.Rowery.AddRange(rowery);
 stacja.Print();
+stacja.Rowery.Print();
 
-var wypozyczenie = wypozyczenieService.Wypozycz(klient, elektryczny, DateTime.Now, DateTime.Now.AddHours(2));
-elektryczny.Print();
+List<Wypozyczenie> wypozyczenia = [
+    wypozyczenieService.Wypozycz(anna, rowery[0], DateTime.Now.AddMinutes(-170), DateTime.Now.AddHours(1)),
+    wypozyczenieService.Wypozycz(anna, rowery[3], DateTime.Now.AddMinutes(-100), DateTime.Now.AddHours(1)),
+    wypozyczenieService.Wypozycz(piotr, rowery[4], DateTime.Now.AddMinutes(-50), DateTime.Now.AddHours(2)),
+];
 
-wypozyczenieService.Zakoncz(wypozyczenie);
-wypozyczenie.Print();
-wypozyczenie.Platnosc.Print();
+wypozyczenieService.Zakoncz(wypozyczenia[0]);
+wypozyczenieService.Zakoncz(wypozyczenia[1]);
+wypozyczenia.Print();
 
-miejski.Status = StatusRoweru.WNaprawie;
+// LINQ PROSTE
+Console.WriteLine("\n============ STATYSTYKI =============");
+Console.WriteLine($"Dostepne rowery: {statystykiRowerow.LiczbaDostepnych(rowery)}");
+Console.WriteLine($"Srednia cena / h: {statystykiRowerow.SredniaCenaZaGodzine(rowery)} zł");
+Console.WriteLine($"Najdrozszy rower: {statystykiRowerow.NajdrozszyRower(rowery)?.Nazwa}");
+var xKwota = 10m;
+Console.WriteLine($"Dostepne do {xKwota} zl / h.");
+statystykiRowerow.DostepneTanszeNiz(rowery, xKwota).Print();
+
+// wypozyczenia - laczny przychod
+Console.WriteLine($"Przychód: {statystykiWypozyczen.LacznyPrzychod(wypozyczenia)} zł");
+
+// LINQ ZAAWANSOWANE
+Console.WriteLine("\n=== RODZAJE ROWERÓW ===");
+foreach (var s in statystykiRowerow.StatystykiTypow(rowery))
+    Console.WriteLine(s);
+
+Console.WriteLine("\n=== KLIENCI ===");
+foreach (var s in statystykiWypozyczen.StatystykiKlientow(wypozyczenia))
+    Console.WriteLine(s);
+
+
+
+// sprawdzenie business logic
+rowery[1].Status = StatusRoweru.WNaprawie;
 try
 {
-    wypozyczenieService.Wypozycz(klient, miejski, DateTime.Now, DateTime.Now.AddHours(1));
+    wypozyczenieService.Wypozycz(piotr, rowery[1], DateTime.Now, DateTime.Now.AddHours(1));
 }
 catch (InvalidOperationException ex)
 {
