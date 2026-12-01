@@ -1,5 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Configuration;
+using Wypozyczalnia.DAL;
 using Wypozyczalnia.Logic;
 using Wypozyczalnia.Logic.Interfaces;
 using Wypozyczalnia.Model;
@@ -7,7 +10,10 @@ using Wypozyczalnia.Utils;
 
 // ----- kontener DI ---------
 var host = Host.CreateDefaultBuilder(args)
-    .ConfigureServices(services => {
+    .ConfigureServices((context, services) => {
+        var connectionString = context.Configuration.GetConnectionString("DefaultConnection");
+        services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
+        
         services.AddTransient<IRowerService, RowerService>();
         services.AddTransient<ICennikService, CennikService>();
         services.AddTransient<IWypozyczenieService, WypozyczenieService>();
@@ -15,10 +21,29 @@ var host = Host.CreateDefaultBuilder(args)
         services.AddTransient<IStatystykiWypozyczenService, StatystykiWypozyczenService>();
     }).Build();
 
-var wypozyczenieService = host.Services.GetRequiredService<IWypozyczenieService> ();
+
+// --- migracja + dane startowe ----
+using(var scope = host.Services.CreateScope()) {
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+
+    if (!db.Rowery.Any()) {
+        var stacjaOrlowo = new Stacja("Gdynia Orłowo", "ul. Orłowska 1");
+        stacjaOrlowo.Rowery.Add(new RowerMiejski("NS Bikes", 10m));
+        stacjaOrlowo.Rowery.Add(new RowerElektryczny("E-Bike Pro", 15m));
+        db.Stacje.Add(stacjaOrlowo);
+        db.Klienci.Add(new Klient("Anna", "anna@example.com"));
+        db.SaveChanges();
+    }
+
+    Console.WriteLine($"W bazie jest {db.Rowery.Count()} rowerow i {db.Klienci.Count()} klientow");
+}
+
+var wypozyczenieService = host.Services.GetRequiredService<IWypozyczenieService>();
 var statystykiRowerow = host.Services.GetRequiredService<IStatystykiRowerowService>();
 var statystykiWypozyczen = host.Services.GetRequiredService<IStatystykiWypozyczenService>();
 
+/*
 // ------ dane testowe -----------
 var anna = new Klient("Anna", "anna@example.com");
 var piotr = new Klient("Piotr", "piotr@example.com");
@@ -79,3 +104,5 @@ catch (InvalidOperationException ex)
 {
     Console.WriteLine($"Błąd: {ex.Message}");
 }
+
+*/

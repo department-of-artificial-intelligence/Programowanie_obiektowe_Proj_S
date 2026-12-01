@@ -1,15 +1,26 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.23" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.23" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Wypozyczalnia.DAL\Wypozyczalnia.DAL.csproj" />
     <ProjectReference Include="..\Wypozyczalnia.Logic\Wypozyczalnia.Logic.csproj" />
     <ProjectReference Include="..\Wypozyczalnia.DTO\Wypozyczalnia.DTO.csproj" />
     <ProjectReference Include="..\Wypozyczalnia.Model\Wypozyczalnia.Model.csproj" />
     <ProjectReference Include="..\Wypozyczalnia.Utils\Wypozyczalnia.Utils.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <PropertyGroup>
