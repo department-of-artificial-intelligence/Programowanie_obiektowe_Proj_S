@@ -24,6 +24,6 @@ public class Wypozyczenie : IPrintable {
         Platnosc = new Platnosc();
     }
     public override string ToString() =>
-        $"WYPOŻYCZENIE {Id}: {Klient.Imie} → {Rower.Nazwa}, " +
+        $"WYPOŻYCZENIE {Id}: {Klient.Imie} -> {Rower.Nazwa}, " +
         $"{DataStart:g} – {DataKonca:g}, {(Zakonczone ? "zakończone" : "aktywne")}";
 }

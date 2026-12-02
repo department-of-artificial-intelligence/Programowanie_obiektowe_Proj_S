@@ -2,6 +2,7 @@
 using Wypozyczalnia.Model;
 
 public interface IRowerService {
+    List<Rower> PobierzWszystkie();
     void ZmienStatus(Rower rower, StatusRoweru nowyStatus);
     bool CzyDostepny(Rower rower);
 }
