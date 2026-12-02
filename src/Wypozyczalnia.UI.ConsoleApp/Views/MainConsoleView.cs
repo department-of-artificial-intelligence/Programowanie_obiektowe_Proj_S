@@ -1,5 +1,6 @@
 ﻿using Wypozyczalnia.Logic.Interfaces;
 using Wypozyczalnia.Utils;
+using Wypozyczalnia.DTO.Rowery;
 
 namespace Wypozyczalnia.UI.ConsoleApp.Views;
 
@@ -23,7 +24,7 @@ public class MainConsoleView {
     public void Uruchom() {
         while (true) {
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("\n1. Rowery  2. Wypożyczenia  3. Wypożycz  4. Zakończ  5. Statystyki  0. Wyjście");
+            Console.WriteLine("\n1. Rowery  2. Wypożyczenia  3. Wypożycz  4. Zakończ  5. Statystyki  6. Dodaj Rower 0. Wyjście");
             Console.Write("Wybierz wybór: ");
             Console.ResetColor();
             string? wybor = Console.ReadLine();
@@ -35,6 +36,7 @@ public class MainConsoleView {
                     case "3": Wypozycz(); break;
                     case "4": Zakoncz(); break;
                     case "5": Statystyki(); break;
+                    case "6": DodajRower(); break;
                     case "0": return;
                     default: Console.WriteLine("NIEZNANA OPCJA."); break;
                 }
@@ -99,5 +101,24 @@ public class MainConsoleView {
         foreach (var z in _statystykiWypozyczenService.StatystykiKlientow(wypozyczenia))
             Console.WriteLine(z);
     }
+
+    private void DodajRower() {
+        var dto = new DodajRowerDto();
+        Console.Write("Nazwa: ");
+        dto.Nazwa = Console.ReadLine()!;
+        if (string.IsNullOrWhiteSpace(dto.Nazwa))
+            throw new ArgumentException("Została podana pusta nazwa!");
+        dto.Nazwa = dto.Nazwa.Trim();
+        Console.Write("Cena za godzinę: ");
+        dto.CenaZaGodzine = decimal.Parse(Console.ReadLine()!);
+        if (dto.CenaZaGodzine <= 0)
+            throw new ArgumentException("Cena musi byc większa od zera!");
+        Console.Write("Elektryczny? (t/n): ");
+        dto.CzyElektryczny = Console.ReadLine() == "t";
+
+        var wynik = _rowerService.DodajRower(dto);
+        Console.WriteLine($"Dodano: {wynik}");
+    }
+
 
 }

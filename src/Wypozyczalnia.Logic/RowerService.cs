@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
 using Wypozyczalnia.DAL;
+using Wypozyczalnia.DTO.Rowery;
 using Wypozyczalnia.Logic.Interfaces;
 using Wypozyczalnia.Model;
 
@@ -25,5 +26,20 @@ public class RowerService : IRowerService {
 
     public void ZmienStatus(Rower rower, StatusRoweru nowyStatus) {
         rower.Status = nowyStatus;
+    }
+
+    public RowerResult DodajRower(DodajRowerDto dto) {
+        Rower rower = dto.CzyElektryczny ? new RowerElektryczny(dto.Nazwa, dto.CenaZaGodzine)
+            : new RowerMiejski(dto.Nazwa, dto.CenaZaGodzine);
+
+        _context.Rowery.Add(rower);
+        _context.SaveChanges();
+
+        return new RowerResult {
+            Id = rower.Id,
+            Nazwa = rower.Nazwa,
+            CenaZaGodzine = rower.CenaZaGodzine,
+            Typ = rower.GetType().Name
+        };
     }
 }
