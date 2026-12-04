@@ -23,6 +23,15 @@ namespace Project.DAL
         {
 
         }
+
+        protected override void ConfigureConventions(
+            ModelConfigurationBuilder configurationBuilder)
+        {
+            base.ConfigureConventions(configurationBuilder);
+
+            configurationBuilder.Properties<decimal>()
+                .HavePrecision(18, 3);
+        }
     }
 }
 

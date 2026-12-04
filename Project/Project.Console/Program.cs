@@ -17,7 +17,10 @@ if (context != null)
 {
     context.Database.Migrate();
     context.Database.EnsureCreated();
-    Customer person = new Customer(1, "Oliwer", "1232131231", 0);
+    Customer person = new Customer(0, "Oliwer", "1232131231", 0);
     context.Customers.Add(person);
     context.SaveChanges();
+
+    var customer = context.Customers.FirstOrDefault();
+    Console.WriteLine(customer?.FullName);
 }
