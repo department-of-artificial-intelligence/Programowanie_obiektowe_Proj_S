@@ -1,11 +1,8 @@
-﻿using Project.Model;
-using Project.Model.DataModels;
-
-namespace Project.Services.Interfaces;
+﻿namespace Project.Services.Interfaces;
 
 public interface IStockItemService
 {
-    void Increase(StockItem stockItem, decimal quantity);
+    Task Increase(int stockItemId, decimal quantity);
 
-    void Decrease(StockItem stockItem, decimal quantity);
+    Task Decrease(int stockItemId, decimal quantity);
 }

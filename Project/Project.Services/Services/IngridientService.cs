@@ -1,16 +1,23 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
+using Project.DAL;
 using Project.Model.DataModels;
 using Project.Services.Interfaces;
 
 namespace Project.Services.Services
 {
-    public class IngridientService : IIngridientService
+    public class IngridientService(ApplicationDbContext dbContext) : IIngridientService
     {
-        public void UpdatePrice(Ingridient ingridient, decimal newPrice)
+        private readonly ApplicationDbContext _dbContext = dbContext;
+        public async Task UpdatePrice(int ingridientId, decimal newPrice)
         {
+            var ingridient = await _dbContext.Ingridients.FirstOrDefaultAsync(x => x.Id == ingridientId);
+            ArgumentNullException.ThrowIfNull(ingridient);
+
             if (newPrice <= 0)
                 throw new ArgumentOutOfRangeException(nameof(newPrice), "must be > 0");
             ingridient.UnitPrice = newPrice;
+            await _dbContext.SaveChangesAsync();
         }
     }
 }

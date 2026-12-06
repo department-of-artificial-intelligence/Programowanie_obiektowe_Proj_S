@@ -9,9 +9,11 @@ using Project.Services.Interfaces;
 
 namespace Project.Services.Services
 {
-    public class OrderServices(ApplicationDbContext dbContext) : IOrderService
+    public class OrderServices(ApplicationDbContext dbContext,
+                                IStorageService storageService) : IOrderService
     {
         private readonly ApplicationDbContext _dbContext = dbContext;
+        private readonly IStorageService _storageService = storageService;
         public async Task<decimal> ProcessOrder(int orderId)
         {
             var order = await _dbContext.Orders
@@ -67,10 +69,10 @@ namespace Project.Services.Services
 
             try
             {
-                StorageServices storageServices = new StorageServices();
+                
                 foreach (var ingridientItem in ingridients)
                 {
-                    storageServices.UseStock(storage, ingridientItem.ingridient, ingridientItem.quintity);
+                    _storageService.UseStock(storage, ingridientItem.ingridient, ingridientItem.quintity);
                 }
             }
             catch (Exception e)

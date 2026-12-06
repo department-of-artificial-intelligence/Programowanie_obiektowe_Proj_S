@@ -1,4 +1,8 @@
-﻿using Project.Model;
+﻿using Mapster;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client.Extensions.Msal;
+using Project.DAL;
+using Project.Model;
 using Project.Model.DataModels;
 using Project.Services.DTOs;
 using Project.Services.Interfaces;
@@ -10,12 +14,20 @@ using System.Threading.Tasks;
 
 namespace Project.Services.Services;
 
-    public class StorageServices : IStorageService
+    public class StorageServices(ApplicationDbContext dbContext) : IStorageService
 {
-    public void AddStock(Storage storage, Ingridient ingridient, decimal quantity)
+    private readonly ApplicationDbContext _dbContext = dbContext;
+    public async Task AddStock(int storageId, int ingridientId, decimal quantity)
     {
+        var ingridient = await _dbContext.Ingridients.FirstOrDefaultAsync(x => x.Id == ingridientId);
         ArgumentNullException.ThrowIfNull(ingridient);
+
+        var storage = await _dbContext.Storages
+                               .Include(x => x.StockItems)
+                                    .ThenInclude(x => x.Ingridient)
+                               .FirstOrDefaultAsync(x => x.Id == storageId);
         ArgumentNullException.ThrowIfNull(storage);
+
         if (quantity <= 0)
             throw new ArgumentOutOfRangeException(nameof(quantity), "Nie może być <=0");
         
@@ -28,10 +40,12 @@ namespace Project.Services.Services;
         {
             StockItem item = new StockItem(ingridient, quantity);
             storage.StockItems.Add(item);
+            
         }
-        
+        await _dbContext.SaveChangesAsync();
+
     }
-    public void UseStock(Storage storage, Ingridient ingridient, decimal quantity)
+    public void UseStock(Model.Storage storage, Ingridient ingridient, decimal quantity)
 
     {
         ArgumentNullException.ThrowIfNull(storage);
@@ -45,14 +59,26 @@ namespace Project.Services.Services;
         foundedStockItem.Quantity -= quantity;
     }
 
-    public List<StockItem> GetLowStockItems(Storage storage)
+    public async Task<List<StockItemDto>> GetLowStockItems(int storageId)
     {
-        return storage.StockItems.FindAll(i => i.IsLowStock());
+        var storage = await _dbContext.Storages
+                       .Include(x => x.StockItems)
+                            .ThenInclude(x => x.Ingridient)
+                       .FirstOrDefaultAsync(x => x.Id == storageId);
+        ArgumentNullException.ThrowIfNull(storage);
+
+        return storage.StockItems.FindAll(i => i.IsLowStock()).Adapt<List<StockItemDto>>();
     }
 
-    public decimal GetStockValue(Storage storage)
+    public async Task<decimal> GetStockValue(int storageId)
     {
-        return storage.StockItems.Sum<StockItem>(i => i.Quantity * i.Ingridient.UnitPrice);
+        var storage = await _dbContext.Storages
+                       .Include(x => x.StockItems)
+                            .ThenInclude(x => x.Ingridient)
+                       .FirstOrDefaultAsync(x => x.Id == storageId);
+        ArgumentNullException.ThrowIfNull(storage);
+
+        return storage.StockItems.Sum(i => i.Quantity * i.Ingridient.UnitPrice);
     }
 }
 

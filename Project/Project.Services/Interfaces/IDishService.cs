@@ -1,16 +1,14 @@
-﻿using Project.Model;
-using Project.Model.DataModels;
-using Project.Services.DTOs;
+﻿using Project.Services.DTOs;
 
-namespace Project.Services.Interfaces;
-
-public interface IDishService
+namespace Project.Services.Interfaces
 {
-    void ChangePrice(Dish dish, decimal newPrice);
+    public interface IDishService
+    {
+        Task ChangePrice(int dishId, decimal price);
 
-    void AddIngredient(
-        Dish dish,
-        CreateDishIngridientDto ingridient);
+        Task AddIngredient(
+            int dishId, CreateDishIngridientDto ingridient);
 
-    decimal CalculateCost(Dish dish);
+        Task<decimal> CalculateCost(int dishId);
+    }
 }

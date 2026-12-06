@@ -1,15 +1,20 @@
-﻿using Project.Model;
-using Project.Services.DTOs;
+﻿using Project.Services.DTOs;
 
-namespace Project.Services.Interfaces;
-
-public interface IRestaurantService
+namespace Project.Services.Interfaces
 {
-    void AddEmployee(Restaurant restaurant, CreateEmployeeDto employee);
+    public interface IRestaurantService
+    {
+        Task AddEmployee(
+            int restaurantId, CreateEmployeeDto employee);
 
-    bool RemoveEmployee(Restaurant restaurant, string firstName, string lastName);
+        Task<bool> RemoveEmployee(
+            int restaurantId, string firstName, string lastName);
 
-    void AddDish(Restaurant restaurant, CreateDishDto dish);
+        Task AddDish(
+            int restaurantId, CreateDishDto dish);
 
-    List<DishDto> GetAvailableDishes(Restaurant restaurant);
+        Task<List<DishDto>> GetAvailableDishes(int restaurantId);
+
+        Task<List<DishDto>> GetAllDishes(int restaurantId);
+    }
 }

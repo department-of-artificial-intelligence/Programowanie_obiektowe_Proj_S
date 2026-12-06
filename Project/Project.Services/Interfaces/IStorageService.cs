@@ -6,17 +6,13 @@ namespace Project.Services.Interfaces;
 
 public interface IStorageService
 {
-    void AddStock(
-        Storage storage,
-        Ingridient ingridient,
-        decimal quantity);
+    Task AddStock(
+        int storageId, int ingridientId, decimal quantity);
 
     void UseStock(
-        Storage storage,
-        Ingridient ingridient,
-        decimal quantity);
+        Storage storage, Ingridient ingridient, decimal quantity);
 
-    List<StockItem> GetLowStockItems(Storage storage);
+    Task<List<StockItemDto>> GetLowStockItems(int storageId);
 
-    decimal GetStockValue(Storage storage);
+    Task<decimal> GetStockValue(int storageId);
 }
