@@ -5,5 +5,5 @@ namespace Project.Services.Interfaces;
 
 public interface IIngridientService
 {
-    public void UpdatePrice(Ingridient ingridient, decimal newPrice);
+    public Task UpdatePrice(int ingridientId, decimal newPrice);
 }
