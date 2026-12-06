@@ -1,4 +1,9 @@
-﻿namespace Projekt_SiecKin
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Projekt_SiecKin.SystemKin;
+
+namespace Projekt_SiecKin
 {
     using System;
     using System.Collections;
@@ -349,7 +354,7 @@
 
             public abstract decimal ObliczWyplate();
 
-            public override string ToString() => $"Pracownik #{Id}: {Imie} {Nazwisko}, pensja podstawowa: {WynagrodzeniePodstawowe:C}";
+            public override string ToString() => $"Pracownik #{Id}: {Imie} {Nazwisko}, \n   pensja podstawowa: {WynagrodzeniePodstawowe:C}";
         }
 
         public class Manager : Pracownik
@@ -897,12 +902,611 @@
 
             public override string ToString() => $"Voucher {KodVouchera}, wartość: {WartoscVouchera:C}";
         }
+
+        // =========================================================
+        // METODY ROZSZERZAJĄCE
+        // =========================================================
+
+        public static class Rozszerzenia
+        {
+            public static bool CzyPelnoletni(this Klient klient)
+            {
+                return klient.ObliczWiek() >= 18;
+            }
+            public static IEnumerable<Seans> SeanseFilmu(
+                this IEnumerable<Seans> seanse, Film film)
+            {
+                return seanse.Where(s => s.Film.Id == film.Id);
+            }
+            public static int LiczbaAktywnychBiletow(
+                this Zamowienie zamowienie)
+            {
+                return zamowienie.Bilety.Count(b =>
+                    b.Status == StatusBiletu.Aktywny);
+            }
+        }
     }
     internal class Program
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Hello, World!");
+            // =====================================================
+            // 1. UTWORZENIE SIECI KIN I KINA
+            // =====================================================
+
+            Naglowek("TWORZENIE SIECI KIN");
+
+            SiecCinema siec = new SiecCinema();
+
+            Kino kino = new Kino(
+                1, "Cinema City", "Częstochowa, Aleja NMP 1");
+
+            siec.DodajKino(kino);
+
+            Console.WriteLine(siec);
+            Console.WriteLine(kino);
+
+
+            // =====================================================
+            // 2. TWORZENIE 15 KLIENTÓW
+            // =====================================================
+
+            Naglowek("KLIENCI");
+
+            List<Klient> klienci = new List<Klient>
+                {
+                    new Klient(1, "Jan", "Kowalski", new DateTime(2015, 4, 12)),
+                    new Klient(2, "Anna", "Nowak", new DateTime(1955, 8, 23)),
+                    new Klient(3, "Piotr", "Wiśniewski", new DateTime(1998, 2, 15)),
+                    new Klient(4, "Katarzyna", "Wójcik", new DateTime(2001, 7, 9)),
+                    new Klient(5, "Michał", "Kowalczyk", new DateTime(1987, 11, 3)),
+                    new Klient(6, "Aleksandra", "Kamińska", new DateTime(1995, 1, 20)),
+                    new Klient(7, "Tomasz", "Lewandowski", new DateTime(1978, 6, 14)),
+                    new Klient(8, "Natalia", "Zielińska", new DateTime(2017, 9, 27)),
+                    new Klient(9, "Paweł", "Szymański", new DateTime(1990, 3, 5)),
+                    new Klient(10, "Magdalena", "Woźniak", new DateTime(1960, 12, 18)),
+                    new Klient(11, "Marcin", "Dąbrowski", new DateTime(1982, 5, 30)),
+                    new Klient(12, "Julia", "Kozłowska", new DateTime(2018, 10, 11)),
+                    new Klient(13, "Robert", "Jankowski", new DateTime(1970, 2, 8)),
+                    new Klient(14, "Weronika", "Mazur", new DateTime(1999, 4, 16)),
+                    new Klient(15, "Krzysztof", "Prawy", new DateTime(1985, 8, 2))
+                };
+
+            foreach (Klient klient in klienci)
+            {
+                kino.Klienci.Dodaj(klient);
+            }
+
+            kino.Klienci.Wyswietl();
+
+
+            // =====================================================
+            // 3. TWORZENIE 5 PRACOWNIKÓW
+            // =====================================================
+
+            Naglowek("PRACOWNICY");
+
+            kino.Pracownicy.Dodaj(
+                new Manager(1, "Adam", "Kowalski", 7000, 20));
+
+            kino.Pracownicy.Dodaj(
+                new Kasjer(2, "Anna", "Nowak", 30, 40,
+                    Zmiana.Poranna, DateTime.Today.AddYears(1)));
+
+            kino.Pracownicy.Dodaj(
+                new Kasjer(3, "Piotr", "Wiśniewski", 32, 35,
+                    Zmiana.Wieczorna, DateTime.Today.AddYears(1)));
+
+            kino.Pracownicy.Dodaj(
+                new Bileter(4, "Jan", "Kowalczyk", 28, 40,
+                    Zmiana.Poludniowa));
+
+            kino.Pracownicy.Dodaj(
+                new Bileter(5, "Marek", "Wójcik", 27, 30,
+                    Zmiana.Wieczorna));
+
+            kino.Pracownicy.Wyswietl();
+
+            Console.WriteLine("Łączne wynagrodzenia: " +
+                kino.Pracownicy.ObliczLaczneWynagrodzenia());
+
+
+            // =====================================================
+            // 4. TWORZENIE 15 FILMÓW
+            // =====================================================
+
+            Naglowek("FILMY");
+
+            List<Film> filmy = new List<Film>
+{
+            new Film(1, "Incepcja", "Sci-Fi", 13, 2010,
+                TimeSpan.FromMinutes(148), "Christopher Nolan"),
+
+            new Film(2, "Interstellar", "Sci-Fi", 12, 2014,
+                TimeSpan.FromMinutes(169), "Christopher Nolan"),
+
+            new Film(3, "Skazani na Shawshank", "Dramat", 16, 1994,
+                TimeSpan.FromMinutes(142), "Frank Darabont"),
+
+            new Film(4, "Ojciec chrzestny", "Gangsterski", 16, 1972,
+                TimeSpan.FromMinutes(175), "Francis Ford Coppola"),
+
+            new Film(5, "Pulp Fiction", "Kryminał", 18, 1994,
+                TimeSpan.FromMinutes(154), "Quentin Tarantino"),
+
+            new Film(6, "Matrix", "Sci-Fi", 15, 1999,
+                TimeSpan.FromMinutes(136), "Lana i Lilly Wachowski"),
+
+            new Film(7, "Gladiator", "Historyczny", 16, 2000,
+                TimeSpan.FromMinutes(155), "Ridley Scott"),
+
+            new Film(8, "Titanic", "Romans", 12, 1997,
+                TimeSpan.FromMinutes(194), "James Cameron"),
+
+            new Film(9, "Forrest Gump", "Dramat", 12, 1994,
+                TimeSpan.FromMinutes(142), "Robert Zemeckis"),
+
+            new Film(10, "Joker", "Psychologiczny", 15, 2019,
+                TimeSpan.FromMinutes(122), "Todd Phillips"),
+
+            new Film(11, "Avengers: Endgame", "Akcja", 12, 2019,
+                TimeSpan.FromMinutes(181), "Anthony i Joe Russo"),
+
+            new Film(12, "Coco", "Animacja", 0, 2017,
+                TimeSpan.FromMinutes(105), "Lee Unkrich"),
+
+            new Film(13, "Król Lew", "Animacja", 0, 1994,
+                TimeSpan.FromMinutes(88), "Roger Allers i Rob Minkoff"),
+
+            new Film(14, "Park Jurajski", "Przygodowy", 12, 1993,
+                TimeSpan.FromMinutes(127), "Steven Spielberg"),
+
+            new Film(15, "Oppenheimer", "Biograficzny", 15, 2023,
+                TimeSpan.FromMinutes(180), "Christopher Nolan")
+        };
+
+            foreach (Film film in filmy)
+            {
+                kino.Repertuar.DodajFilm(film);
+            }
+
+            kino.Repertuar.WyswietlRepertuar();
+            Console.WriteLine(kino.Repertuar);
+
+
+            // =====================================================
+            // 5. SALE I MIEJSCA
+            // =====================================================
+
+            Naglowek("SALE");
+
+            List<Sala> sale = new List<Sala>();
+
+            for (int i = 1; i <= 5; i++)
+            {
+                Sala sala = new Sala(i, i == 5);
+
+                for (int j = 1; j <= 4; j++)
+                {
+                    sala.DodajMiejsce(
+                        new Miejsce(j, (j - 1) / 2 + 1, (j - 1) % 2 + 1));
+                }
+
+                sale.Add(sala);
+                kino.Sale.Dodaj(sala);
+            }
+
+            kino.Sale.Sale.ToList().ForEach(Console.WriteLine);
+
+
+            // =====================================================
+            // 6. REPERTUAR I SEANSE
+            // =====================================================
+
+            Naglowek("SEANSE");
+
+            List<Seans> seanse = new List<Seans>();
+
+            DateTime termin = DateTime.Today.AddDays(1).AddHours(16);
+
+            for (int i = 0; i < 5; i++)
+            {
+                Seans seans = new Seans(
+                    i + 1,
+                    termin,
+                    sale[i],
+                    filmy[i]);
+
+                seanse.Add(seans);
+                kino.Seanse.Dodaj(seans);
+            }
+
+            kino.Seanse.Wyswietl();
+
+
+            // =====================================================
+            // 7. TWORZENIE 5 ZAMÓWIEŃ I 20 BILETÓW
+            // =====================================================
+
+            Naglowek("ZAMÓWIENIA I BILETY");
+
+            List<Zamowienie> zamowienia = new List<Zamowienie>();
+
+            int numerBiletu = 1;
+
+            for (int i = 0; i < 5; i++)
+            {
+                Zamowienie zamowienie =
+                    kino.Sprzedaz.UtworzZamowienie(klienci[i]);
+
+                for (int j = 1; j <= 4; j++)
+                {
+                    Miejsce miejsce = sale[i].ZnajdzMiejsce(j)!;
+
+                    Bilet bilet;
+
+                    if (sale[i].CzyVIP)
+                    {
+                        bilet = new BiletVIP(
+                            numerBiletu++, klienci[i], miejsce,
+                            seanse[i], 50);
+                    }
+                    else if (j % 2 == 0)
+                    {
+                        bilet = new BiletUlgowy(
+                            numerBiletu++, klienci[i], miejsce,
+                            seanse[i], 30);
+                    }
+                    else
+                    {
+                        bilet = new BiletNormalny(
+                            numerBiletu++, klienci[i], miejsce,
+                            seanse[i], 40);
+                    }
+
+                    zamowienie.DodajBilet(bilet);
+                }
+
+                zamowienia.Add(zamowienie);
+            }
+
+            kino.Sprzedaz.WyswietlZamowienia();
+
+            foreach (Zamowienie z in zamowienia)
+            {
+                Console.WriteLine("\n" + z);
+
+                foreach (Bilet b in z.Bilety)
+                    Console.WriteLine(b);
+            }
+
+
+            // =====================================================
+            // 8. TESTOWANIE PŁATNOŚCI
+            // =====================================================
+
+            Naglowek("PŁATNOŚCI");
+
+            // Gotówka
+
+            PlatnoscGotowka gotowka = new PlatnoscGotowka(500);
+
+            Console.WriteLine("Płatność gotówką: " +
+                kino.Sprzedaz.OplacZamowienie(1, gotowka));
+
+            Console.WriteLine("Reszta: " +
+                gotowka.ObliczReszte(zamowienia[0].ObliczLacznaCene()));
+
+            // Karta
+
+            PlatnoscKarta karta = new PlatnoscKarta("TRANS001");
+
+            Console.WriteLine("Płatność kartą: " +
+                kino.Sprzedaz.OplacZamowienie(2, karta));
+
+            // Voucher
+
+            PlatnoscVoucher voucher =
+                new PlatnoscVoucher("ABC123", 1000);
+
+            Console.WriteLine("Płatność voucherem: " +
+                kino.Sprzedaz.OplacZamowienie(3, voucher));
+
+            // Nieudana płatność gotówką, następnie karta
+
+            PlatnoscGotowka zaMalo = new PlatnoscGotowka(1);
+
+            Console.WriteLine("Nieudana płatność: " +
+                kino.Sprzedaz.OplacZamowienie(4, zaMalo));
+
+            Console.WriteLine("Ponowna płatność kartą: " +
+                kino.Sprzedaz.OplacZamowienie(4,
+                    new PlatnoscKarta("TRANS002")));
+
+            // Piąte zamówienie
+
+            Console.WriteLine("Płatność piątego zamówienia: " +
+                kino.Sprzedaz.OplacZamowienie(5,
+                    new PlatnoscKarta("TRANS003")));
+
+
+            // =====================================================
+            // 9. TESTOWANIE KLIENTÓW I METOD ROZSZERZAJĄCYCH
+            // =====================================================
+
+            Naglowek("KLIENCI I METODY ROZSZERZAJĄCE");
+
+            foreach (Klient klient in klienci)
+            {
+                Console.WriteLine(
+                    $"{klient.Imie}: wiek {klient.ObliczWiek()}, " +
+                    $"zniżka {klient.ObliczZnizke() * 100}%, " +
+                    $"pełnoletni: {klient.CzyPelnoletni()}");
+            }
+
+
+            // =====================================================
+            // 10. TESTOWANIE RECENZJI
+            // =====================================================
+
+            Naglowek("RECENZJE");
+
+            Film filmRecenzowany = filmy[0];
+
+            Recenzja r1 = new Recenzja(
+                1, klienci[0], 5, "Świetny film!");
+
+            Recenzja r2 = new Recenzja(
+                2, klienci[1], 4, "Bardzo dobry film.");
+
+            filmRecenzowany.DodajRecenzje(r1);
+            filmRecenzowany.DodajRecenzje(r2);
+
+            Console.WriteLine("Średnia ocen: " +
+                filmRecenzowany.ObliczSredniaOcen());
+
+            r1.EdytujRecenzje(3, "Film jest dobry.");
+
+            Console.WriteLine("Średnia po edycji: " +
+                filmRecenzowany.ObliczSredniaOcen());
+
+            filmRecenzowany.UsunRecenzje(2);
+
+            Console.WriteLine("Średnia po usunięciu: " +
+                filmRecenzowany.ObliczSredniaOcen());
+
+
+            // =====================================================
+            // 11. TESTOWANIE SEANSÓW I DOSTĘPNOŚCI MIEJSC
+            // =====================================================
+
+            Naglowek("DOSTĘPNOŚĆ MIEJSC");
+
+            foreach (Seans seans in seanse)
+            {
+                Console.WriteLine(seans);
+
+                Console.WriteLine(
+                    "Wolne miejsca: " +
+                    seans.ZnajdzWolneMiejsca(kino.Sprzedaz.Zamowienia).Count());
+            }
+
+            Console.WriteLine("\nSeanse pierwszego filmu:");
+
+            foreach (Seans s in kino.Seanse.Seanse.SeanseFilmu(filmy[0]))
+                Console.WriteLine(s);
+
+
+            // =====================================================
+            // 12. TESTOWANIE LICZBY BILETÓW
+            // =====================================================
+
+            Naglowek("METODY ROZSZERZAJĄCE - ZAMÓWIENIA");
+
+            foreach (Zamowienie z in zamowienia)
+            {
+                Console.WriteLine(
+                    $"Zamówienie {z.Numer}: " +
+                    $"aktywne bilety: {z.LiczbaAktywnychBiletow()}");
+            }
+
+
+            // =====================================================
+            // 13. TESTOWANIE USUWANIA BILETU
+            // =====================================================
+
+            Naglowek("USUWANIE BILETU");
+
+            // Dodajemy dodatkowe miejsce i bilet testowy
+
+            Miejsce dodatkoweMiejsce = new Miejsce(5, 3, 1);
+            sale[0].DodajMiejsce(dodatkoweMiejsce);
+
+            Bilet biletTestowy = new BiletNormalny(
+                numerBiletu++, klienci[0], dodatkoweMiejsce,
+                seanse[0], 40);
+
+            Zamowienie zamowienieTestowe =
+                kino.Sprzedaz.UtworzZamowienie(klienci[0]);
+
+            zamowienieTestowe.DodajBilet(biletTestowy);
+
+            Console.WriteLine("Liczba biletów przed usunięciem: " +
+                zamowienieTestowe.Bilety.Count());
+
+            zamowienieTestowe.UsunBilet(biletTestowy.Numer);
+
+            Console.WriteLine("Liczba biletów po usunięciu: " +
+                zamowienieTestowe.Bilety.Count());
+
+            Console.WriteLine("Status usuniętego biletu: " +
+                biletTestowy.Status);
+
+
+            // =====================================================
+            // 14. TESTOWANIE WYSZUKIWANIA I USUWANIA
+            // =====================================================
+
+            Naglowek("WYSZUKIWANIE I USUWANIE");
+
+            // Sieć kin
+
+            Console.WriteLine(siec.ZnajdzKino(1));
+
+            Kino kinoTestowe = new Kino(
+                2, "Kino testowe", "Warszawa");
+
+            siec.DodajKino(kinoTestowe);
+            Console.WriteLine("Dodano drugie kino.");
+
+            siec.WyswietlKina();
+
+            siec.UsunKino(2);
+            Console.WriteLine("Usunięto drugie kino.");
+
+            // Pracownicy
+
+            Console.WriteLine(kino.Pracownicy.Znajdz(1));
+
+            kino.Pracownicy.Dodaj(
+                new Bileter(99, "Test", "Pracownik", 25, 20,
+                    Zmiana.Poranna));
+
+            kino.Pracownicy.Usun(99);
+
+            Console.WriteLine("Liczba pracowników: " +
+                kino.Pracownicy.Pracownicy.Count());
+
+            // Klienci
+
+            Console.WriteLine(kino.Klienci.Znajdz(1));
+
+            Klient klientTestowy = new Klient(
+                99, "Test", "Klient", DateTime.Today.AddYears(-30));
+
+            kino.Klienci.Dodaj(klientTestowy);
+            kino.Klienci.Usun(99);
+
+            Console.WriteLine("Liczba klientów: " +
+                kino.Klienci.Klienci.Count());
+
+            // Sale
+
+            Console.WriteLine(kino.Sale.Znajdz(1));
+
+            Sala salaTestowa = new Sala(99);
+
+            kino.Sale.Dodaj(salaTestowa);
+            kino.Sale.Usun(99);
+
+            // Miejsca
+
+            Console.WriteLine("Liczba miejsc: " +
+                sale[0].ObliczLiczbeMiejsc());
+
+            Console.WriteLine(sale[0].ZnajdzMiejsce(1));
+
+            sale[0].UsunMiejsce(5);
+
+            // Repertuar
+
+            Console.WriteLine(kino.Repertuar.ZnajdzFilm(1));
+
+            kino.Repertuar.UsunFilm(15);
+            kino.Repertuar.DodajFilm(filmy[14]);
+
+            // Pozycja repertuaru
+
+            PozycjaRepertuaru pozycja =
+                kino.Repertuar.ZnajdzFilm(1)!;
+
+            pozycja.ZmienFilm(filmy[14]);
+
+            Console.WriteLine(pozycja);
+
+            pozycja.ZmienFilm(filmy[0]);
+
+            // Seanse
+
+            Console.WriteLine(kino.Seanse.Znajdz(1));
+
+            // Sprawdzenie konfliktu terminu
+
+            Seans konflikt = new Seans(
+                100, termin, sale[0], filmy[5]);
+
+            Console.WriteLine("Konflikt terminu: " +
+                kino.Seanse.SprawdzKonfliktTerminu(konflikt));
+
+            // Dodanie i usunięcie testowego seansu
+
+            Sala sala6 = new Sala(6);
+
+            Seans seansTestowy = new Seans(
+                99, termin, sala6, filmy[14]);
+
+            kino.Seanse.Dodaj(seansTestowy);
+
+            kino.Seanse.Usun(99);
+
+            // Zamówienia
+
+            Console.WriteLine(kino.Sprzedaz.ZnajdzZamowienie(1));
+
+            kino.Sprzedaz.WyswietlZamowienia();
+
+            // Anulowanie pustego zamówienia
+
+            Zamowienie anulowane =
+                kino.Sprzedaz.UtworzZamowienie(klienci[6]);
+
+            kino.Sprzedaz.AnulujZamowienie(anulowane.Numer);
+
+            Console.WriteLine("Anulowano zamówienie: " +
+                anulowane.Numer);
+
+
+            // =====================================================
+            // 15. PODSUMOWANIE
+            // =====================================================
+
+            Naglowek("PODSUMOWANIE");
+
+            Console.WriteLine(siec);
+            Console.WriteLine(kino);
+
+            Console.WriteLine("Klienci: " +
+                kino.Klienci.Klienci.Count());
+
+            Console.WriteLine("Pracownicy: " +
+                kino.Pracownicy.Pracownicy.Count());
+
+            Console.WriteLine("Filmy w repertuarze: " +
+                kino.Repertuar.Pozycje.Count());
+
+            Console.WriteLine("Sale: " +
+                kino.Sale.Sale.Count());
+
+            Console.WriteLine("Seanse: " +
+                kino.Seanse.Seanse.Count());
+
+            Console.WriteLine("Zamówienia: " +
+                kino.Sprzedaz.Zamowienia.Count());
+
+            Console.WriteLine("\nKoniec testów.");
+        }
+
+
+        // =====================================================
+        // METODA POMOCNICZA
+        // =====================================================
+
+        static void Naglowek(string tekst)
+        {
+            Console.WriteLine();
+            Console.WriteLine("========================================");
+            Console.WriteLine(tekst);
+            Console.WriteLine("========================================");
         }
     }
 }
