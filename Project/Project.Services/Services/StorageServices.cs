@@ -34,10 +34,11 @@ namespace Project.Services.Services;
     public void UseStock(Storage storage, Ingridient ingridient, decimal quantity)
 
     {
+        ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(ingridient);
         if (quantity < 0)
             throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity can`t be < 0");
-        StockItem? foundedStockItem = storage.StockItems.Find(i => i.Ingridient.Name == ingridient.Name);
+        StockItem? foundedStockItem = storage.StockItems.Find(i => i.Ingridient.Id == ingridient.Id);
         ArgumentNullException.ThrowIfNull(foundedStockItem);
         if (foundedStockItem.Quantity - quantity < 0)
             throw new ArgumentOutOfRangeException(nameof(quantity), "Not enough stock items for this operation");

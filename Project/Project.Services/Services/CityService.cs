@@ -1,25 +1,40 @@
 ﻿
 using Mapster;
+using Microsoft.EntityFrameworkCore;
+using Project.DAL;
 using Project.Model;
 using Project.Services.DTOs;
 using Project.Services.Interfaces;
 
 namespace Project.Services.Services
 {
-    public class CityService : ICityService
+    public class CityService(ApplicationDbContext dbContext) : ICityService
     {
-        public void AddRestaurant(City city, CreateRestaurantDto restaurant)
+        private readonly ApplicationDbContext _dbContext = dbContext;
+        public async Task AddRestaurant(int cityId, CreateRestaurantDto restaurant)
+
         {
             ArgumentNullException.ThrowIfNull(restaurant);
+
             var restaurantMapped = restaurant.Adapt<Restaurant>();
-            city.Restaurants.Add(restaurantMapped);
+            var foundedCity = await _dbContext.Cities.FirstOrDefaultAsync(x => x.Id == cityId);
+            ArgumentNullException.ThrowIfNull(foundedCity);
+
+            foundedCity.Restaurants.Add(restaurantMapped);
+            await _dbContext.SaveChangesAsync();
         }
-        public void RemoveRestaurant(City city, int id)
+        public async Task RemoveRestaurant(int cityId, int restaurantId)
         {
-            Restaurant? founded = city.Restaurants.Find(x => x.Id == id);
-            if (founded == null)
-                throw new ArgumentException("No restaruants with this id");
-            city.Restaurants.Remove(founded);
+            var foundedCity = await _dbContext.Cities
+                                .Include(x => x.Restaurants)
+                                .FirstOrDefaultAsync(x => x.Id == cityId);
+            ArgumentNullException.ThrowIfNull(foundedCity);
+
+            var foundedRestaurant = foundedCity.Restaurants.FirstOrDefault(x => x.Id == restaurantId);
+            ArgumentNullException.ThrowIfNull(foundedRestaurant);
+
+            _dbContext.Restaurants.Remove(foundedRestaurant);
+            await _dbContext.SaveChangesAsync();
         }
     }
 }

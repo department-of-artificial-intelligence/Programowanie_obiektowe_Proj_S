@@ -1,11 +1,9 @@
-﻿using Project.Model;
-using Project.Model.DataModels;
-
-namespace Project.Services.Interfaces;
-
-public interface IDishIngridientService
+﻿namespace Project.Services.Interfaces
 {
-    void ChangeQuantity(DishIngridient dishIngridient, decimal quintity);
-    void ChangeIngridient(DishIngridient dishIngridient, Ingridient ingridient);
+    public interface IDishIngridientService
+    {
+        Task ChangeQuantity(int dishIngridientId, decimal quintity);
 
+        Task ChangeIngridient(int dishIngridientId, int ingridientId);
+    }
 }

@@ -1,20 +1,17 @@
-﻿using Project.Model;
-using Project.Model.DataModels;
-using Project.Services.DTOs;
+﻿using Project.Services.DTOs;
 
-namespace Project.Services.Interfaces;
-
-public interface IOrderService
+namespace Project.Services.Interfaces
 {
-    decimal ProcessOrder(Order order);
+    public interface IOrderService
+    {
+        Task<decimal> ProcessOrder(int orderId);
 
-    void AddItem(Order order, DishDto dish, int quantity);
+        Task Cancel(int orderId);
 
-    void RemoveItem(Order order, int dishId);
+        Task AddItem(int orderId, DishDto dish, int quantity);
 
-    decimal CalculateTotal(Order order);
+        Task RemoveItem(int orderId, int dishId);
 
-    void ChangeStatus(Order order, OrderStatus status);
-
-    void Cancel(Order order);
+        Task<decimal> CalculateTotal(int orderId);
+    }
 }

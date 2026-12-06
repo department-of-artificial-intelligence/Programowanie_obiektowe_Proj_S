@@ -1,23 +1,36 @@
 ﻿
 using Mapster;
+using Microsoft.EntityFrameworkCore;
+using Project.DAL;
 using Project.Model;
 using Project.Services.DTOs;
 using Project.Services.Interfaces;
 
 namespace Project.Services.Services
 {
-    public class RestaurantChainService : IRestaurantChainService
+    public class RestaurantChainService(ApplicationDbContext dbContext) : IRestaurantChainService
     {
-        public void AddCity(RestaurantChain restaurantChain, CreateCityDto city)
+        private readonly ApplicationDbContext _dbContext = dbContext;
+        public async Task AddCity(int restaurantChainId, CreateCityDto city)
         {
             var cityMapped = city.Adapt<City>();
-            restaurantChain.Cities.Add(cityMapped);
+            var foundedRestaurantChain = await _dbContext.RestaurantChains.FindAsync(restaurantChainId);
+            ArgumentNullException.ThrowIfNull(foundedRestaurantChain);
+
+            foundedRestaurantChain?.Cities.Add(cityMapped);
+            await _dbContext.SaveChangesAsync();
         }
 
-        public List<RestaurantDto>? FindRestaurants(RestaurantChain restaurantChain, string cityName)
+        public async Task<List<RestaurantDto>?> FindRestaurants(int restaurantChainId, string cityName)
         {
-            City? foundedCity = restaurantChain.Cities.Find(city => city.Name == cityName);
+            var foundedRestaurantChain = await _dbContext.RestaurantChains
+                                            .Include(x => x.Cities)
+                                            .ThenInclude(x => x.Restaurants)
+                                            .FirstOrDefaultAsync(x => x.Id == restaurantChainId);
+            ArgumentNullException.ThrowIfNull(foundedRestaurantChain);
 
+            City? foundedCity = foundedRestaurantChain?.Cities.FirstOrDefault(city => city.Name == cityName);
+     
             if (foundedCity != null)
             {
                 var restaurantsMapped = foundedCity.Restaurants.Adapt<List<RestaurantDto>>();
@@ -29,11 +42,17 @@ namespace Project.Services.Services
             }
         }
 
-        public List<CityDto> GetAllCities(RestaurantChain restaurantChain)
+        public async Task<List<CityDto>> GetAllCities(int restaurantChainId)
         {
-            ArgumentNullException.ThrowIfNull(restaurantChain);
 
-            var mappedCities = restaurantChain.Cities.Adapt<List<CityDto>>();
+            var foundedRestaurantChain = await _dbContext.RestaurantChains
+                                            .Include(x => x.Cities)
+                                            .ThenInclude(x => x.Restaurants)
+                                            .FirstOrDefaultAsync(x => x.Id == restaurantChainId);
+                                            
+            ArgumentNullException.ThrowIfNull(foundedRestaurantChain);
+            
+            var mappedCities = foundedRestaurantChain.Cities.Adapt<List<CityDto>>();
             return mappedCities;
         }
     }

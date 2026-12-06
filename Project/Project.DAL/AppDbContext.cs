@@ -6,7 +6,7 @@ namespace Project.DAL
 {
     public class ApplicationDbContext : DbContext
     {
-        public DbSet<City> Citites { get; set; }
+        public DbSet<City> Cities { get; set; }
         public DbSet<Customer> Customers { get; set; }
         public DbSet<Dish> Dishs { get; set; }
         public DbSet<DishIngridient> DishIngridients { get; set; }
