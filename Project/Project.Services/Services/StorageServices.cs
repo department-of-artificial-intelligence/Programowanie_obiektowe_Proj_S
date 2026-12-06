@@ -28,6 +28,10 @@ namespace Project.Services.Services;
                                .FirstOrDefaultAsync(x => x.Id == storageId);
         ArgumentNullException.ThrowIfNull(storage);
 
+        if (storage.StockItems.Count >= storage.MaxCapacity)
+            throw new ArgumentOutOfRangeException(nameof(storage.MaxCapacity), "Storage out of space");
+        
+
         if (quantity <= 0)
             throw new ArgumentOutOfRangeException(nameof(quantity), "Nie może być <=0");
         

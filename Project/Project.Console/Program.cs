@@ -320,24 +320,16 @@ static decimal Positive(string label)
 }
 static void Pause() { Console.WriteLine("\nNaciśnij dowolny klawisz..."); Console.ReadKey(true); }
 
-// Komunikaty dla użytkownika, bez szczegółów technicznych SQL.
+
 static string ErrorMessage(Exception e)
 {
-    if (e.GetBaseException() is Microsoft.Data.SqlClient.SqlException sql)
-        return sql.Number switch
-        {
-            547 => "Operacja narusza powiązania w bazie danych. Sprawdź, czy rekord nie jest używany przez inne dane.",
-            2601 or 2627 => "Taki rekord już istnieje.",
-            208 => "Brakuje tabeli w bazie danych. Sprawdź migracje.",
-            18456 => "Nie udało się zalogować do bazy danych.",
-            -2 => "Przekroczono czas oczekiwania na odpowiedź bazy danych.",
-            53 or 2 or 40 or 4060 => "Nie udało się połączyć z bazą danych. Sprawdź konfigurację i serwer.",
-            _ => $"Błąd bazy danych (kod SQL: {sql.Number})."
-        };
-    if (e is DbUpdateException) return "Nie udało się zapisać zmian w bazie danych.";
+
+    
     if (e is ArgumentNullException) return "Nie znaleziono wymaganych danych lub nie podano wszystkich informacji.";
     if (e is ArgumentOutOfRangeException)
     {
+        if (e.Message.Contains("Storage out of space", StringComparison.OrdinalIgnoreCase))
+            return "Za malo miejsca w magazynie.";
         if (e.Message.Contains("Not enough stock", StringComparison.OrdinalIgnoreCase))
             return "Brak wystarczającej ilości składnika w magazynie.";
         return "Podana wartość jest poza dozwolonym zakresem. Ilość i cena muszą być dodatnie.";

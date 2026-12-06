@@ -46,10 +46,38 @@ namespace Project.Services.Services
                                 .FirstOrDefaultAsync(x => x.Id == cityId);
             ArgumentNullException.ThrowIfNull(foundedCity);
 
-            var foundedRestaurant = foundedCity.Restaurants.FirstOrDefault(x => x.Id == restaurantId);
-            ArgumentNullException.ThrowIfNull(foundedRestaurant);
+            var restaurant = await _dbContext.Restaurants
+                                .Include(x => x.Employees)
+                                .Include(x => x.Menu)
+                                    .ThenInclude(x => x.Ingridients)
+                                .Include(x => x.Storage)
+                                    .ThenInclude(x => x.StockItems)
+                                .FirstOrDefaultAsync(x => x.Id == restaurantId);
+            ArgumentNullException.ThrowIfNull(restaurant);
 
-            _dbContext.Restaurants.Remove(foundedRestaurant);
+            if (!foundedCity.Restaurants.Any(x => x.Id == restaurantId))
+                throw new InvalidOperationException(
+                    "Restaurant does not belong to this city");
+
+            if (await _dbContext.Orders.AnyAsync(x => x.Place.Id == restaurantId))
+                throw new InvalidOperationException(
+                    "Nie można usunąć restauracji posiadającej zamówienia.");
+
+            restaurant.Manager = null;
+            restaurant.ManagerId = null;
+
+            _dbContext.Employees.RemoveRange(restaurant.Employees);
+
+            foreach (var dish in restaurant.Menu)
+            {
+                _dbContext.DishIngridients.RemoveRange(dish.Ingridients);
+            }
+
+            _dbContext.Dishs.RemoveRange(restaurant.Menu);
+            _dbContext.StockItems.RemoveRange(restaurant.Storage.StockItems);
+            _dbContext.Storages.Remove(restaurant.Storage);
+            _dbContext.Restaurants.Remove(restaurant);
+
             await _dbContext.SaveChangesAsync();
         }
     }
