@@ -11,16 +11,32 @@ namespace Project.Services.Services
     public class CityService(ApplicationDbContext dbContext) : ICityService
     {
         private readonly ApplicationDbContext _dbContext = dbContext;
-        public async Task AddRestaurant(int cityId, CreateRestaurantDto restaurant)
-
+        public async Task AddRestaurant(
+            int cityId, CreateRestaurantDto restaurant)
         {
             ArgumentNullException.ThrowIfNull(restaurant);
 
-            var restaurantMapped = restaurant.Adapt<Restaurant>();
             var foundedCity = await _dbContext.Cities.FirstOrDefaultAsync(x => x.Id == cityId);
             ArgumentNullException.ThrowIfNull(foundedCity);
 
-            foundedCity.Restaurants.Add(restaurantMapped);
+            var manager = await _dbContext.Employees.FirstOrDefaultAsync(x => x.Id == restaurant.ManagerId);
+            ArgumentNullException.ThrowIfNull(manager);
+
+            var storage = new Storage(restaurant.MaxCapacity);
+
+            var newRestaurant = new Restaurant(
+                0,
+                restaurant.Name,
+                restaurant.Adress,
+                restaurant.Phone,
+                manager,
+                [],
+                [],
+                storage
+            );
+
+            foundedCity.Restaurants.Add(newRestaurant);
+
             await _dbContext.SaveChangesAsync();
         }
         public async Task RemoveRestaurant(int cityId, int restaurantId)

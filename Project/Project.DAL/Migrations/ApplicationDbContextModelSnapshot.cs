@@ -41,7 +41,7 @@ namespace Project.DAL.Migrations
 
                     b.HasIndex("RestaurantChainId");
 
-                    b.ToTable("Citites");
+                    b.ToTable("Cities");
                 });
 
             modelBuilder.Entity("Project.Model.Customer", b =>
