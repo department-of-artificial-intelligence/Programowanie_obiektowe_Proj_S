@@ -41,7 +41,7 @@ public class ProxmoxResourceManagerService
         }
         if(statusDto.RootFs != null)
         {
-            Node.UpdateStoragePools(
+            Node.UpdateRootFs(
                 statusDto.RootFs.TotalCapacityGb, 
                 statusDto.RootFs.UsedCapacityGb
                 );
@@ -103,6 +103,81 @@ public class ProxmoxResourceManagerService
         }
         return true;
     }
-    /*public bool ImportStorageFromJson(string rawJson)
-    public bool ImportTemplatesFromJson(string rawJson)*/
+    public bool ImportStorageFromJson(string rawJson)
+    {
+        var snapshotDto = DeserializeSnapshot(rawJson);
+        if(snapshotDto?.Storage == null) 
+            return false;
+
+        foreach (var storage in snapshotDto.Storage)
+        {
+            var pool = new StoragePools();
+            pool.UpdateStoragePools(
+                name: storage.Storage ?? string.Empty,
+                type: storage.Type ?? string.Empty,
+                totalCapacityGb: storage.TotalCapacityGb,
+                usedCapacityGb: storage.UsedCapacityGb,
+                availableCapacityGb: storage.AvailableCapacityGb,
+                status: storage.Status ?? string.Empty
+                );
+            Node.AddStoragePool(pool);
+        }
+        return true;
+    }
+    public bool ImportTemplateFromJson(string rawJson)
+    {
+        var snapshotDto = DeserializeSnapshot(rawJson);
+        if(snapshotDto?.Templates == null) 
+            return false;
+        
+        VmTemplates = snapshotDto.Templates.VirtualMachines;
+        LxcTemplates = snapshotDto.Templates.LxcContainers;
+        
+        return true;
+    }
+    public ProxmoxNode GetNodeStatus()
+    {
+        return Node;
+    }
+
+    public bool CreateInstance(
+        InstanceType type,
+        int vmId,
+        string name,
+        int ramMb,
+        int cores,
+        int diskSizeGb,
+        bool isRunning)
+    {
+        if (!Node.IsConnected || Node.Hardware.TotalRamMb == 0)
+            return false;
+        if (ramMb <= 0 || cores <= 0 || diskSizeGb < 0)
+            return false;
+        if (cores > Node.GetAvailableCores() || ramMb > Node.GetAvailableRamMb())
+            return false;
+        if(Node.Instances.Any(i => i.VmId == vmId))
+            return false;
+
+        VirtualInstance instance;
+
+        switch (type)
+        {
+            case InstanceType.VirtualMachine:
+                var vm = new VirtualMachine();
+                vm.ConfigureVirtualMachine(false, string.Empty);
+                instance = vm;
+                break;
+
+            case InstanceType.Container:
+                var lxc = new LxcContainer();
+                instance = lxc;
+                break;
+
+            default:
+                return false;
+        }
+        instance.ConfigureVirtualInstance(name, vmId, ramMb, cores, diskSizeGb, isRunning);
+        Node.AddInstance(instance);
+        return true;
+    }
 }

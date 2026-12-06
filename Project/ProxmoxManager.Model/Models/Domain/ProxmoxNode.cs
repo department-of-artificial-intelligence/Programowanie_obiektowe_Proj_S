@@ -18,6 +18,14 @@ public class ProxmoxNode : IResourceAllocatable,IMonitorable
     {
         return Instances.Where(i => i.IsRunning).Sum(i => i.AllocatedCores);
     }
+    public int GetAvailableRamMb()
+    {
+        return Hardware.TotalRamMb - GetAllocatedRamMb();
+    }
+    public int GetAvailableCores()
+    {
+        return Hardware.TotalCores - GetAllocatedCores();
+    }
     public bool GetHealthStatus()
     {
         return IsConnected && GetAllocatedRamMb() <= Hardware.TotalRamMb;
@@ -39,9 +47,14 @@ public class ProxmoxNode : IResourceAllocatable,IMonitorable
     {
         Hardware.UpdateSystemInfo(kernelVersion,uptime);
     }
-    public void UpdateStoragePools(int totalCapacityGb, int usedCapacityGb)
+    public void UpdateStoragePools(string name,string type, int totalCapacityGb, 
+        int usedCapacityGb, int availableCapacityGb, string status)
     {
-        StoragePools.ForEach(p => p.UpdateStoragePools(totalCapacityGb, usedCapacityGb));
+        StoragePools.ForEach(p => p.UpdateStoragePools(name,type,totalCapacityGb, usedCapacityGb, availableCapacityGb, status));
+    }
+    public void UpdateRootFs(int totalCapacityGb, int usedCapacityGb)
+    {
+        StoragePools.ForEach(p => p.UpdateRootFs(totalCapacityGb, usedCapacityGb));
     }
     public void AddStoragePool(StoragePools storage)
     {
