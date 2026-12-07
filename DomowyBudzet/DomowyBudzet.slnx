@@ -3,4 +3,5 @@
   <Project Path="DomowyBudzet.Model/DomowyBudzet.Model.csproj" />
   <Project Path="DomowyBudzet.Service/DomowyBudzet.Service.csproj" Id="b0f1caa6-525a-4437-bf82-72f81c168ec6" />
   <Project Path="DomowyBudzet.Tests/DomowyBudzet.Tests.csproj" Id="84062c3a-4e21-4025-afdf-a54439014435" />
+  <Project Path="DomowyBudzet.Utils/DomowyBudzet.Utils.csproj" Id="e21c8146-c1ca-401f-9ae6-c1d621998e5f" />
 </Solution>

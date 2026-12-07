@@ -15,7 +15,7 @@ public class Transaction {
     public Transaction(int id, decimal amount, Category category, TransactionType type) {
         if(id < 0)
             throw new ArgumentException("ID can't be less than 0");
-        if(amount < 0)
+        if(amount < 0m)
             throw new ArgumentException("Amount of money can't be less than 0");
         ArgumentNullException.ThrowIfNull(category, "Category has to be initialized (can't be null)");
 
