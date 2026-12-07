@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Project.DAL\Project.DAL.csproj" />
+    <ProjectReference Include="..\Project.Enums\Project.Enums.csproj" />
+    <ProjectReference Include="..\Project.Extensions\Project.Extensions.csproj" />
     <ProjectReference Include="..\Project.Model\Project.Model.csproj" />
     <ProjectReference Include="..\Project.Services\Project.Services.csproj" />
   </ItemGroup>

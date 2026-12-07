@@ -22,9 +22,5 @@ public class OrderItem
         DishId = dish.Id;
         Quantity = quantity;
     }
-
-    public decimal GetLineTotal()
-    {
-        return Quantity * (Dish?.Price ?? 0m);
-    }
+    
 }

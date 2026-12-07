@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Project.DAL\Project.DAL.csproj" />
     <ProjectReference Include="..\Project.DTO\Project.DTO.csproj" />
+    <ProjectReference Include="..\Project.Extensions\Project.Extensions.csproj" />
     <ProjectReference Include="..\Project.Model\Project.Model.csproj" />
   </ItemGroup>
 

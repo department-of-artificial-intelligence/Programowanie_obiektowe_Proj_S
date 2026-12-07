@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System;
 using Project.Model.DataModels;
 using Project.Model;
+using Project.Enums;
 
 namespace Project.Services.DTOs;
 

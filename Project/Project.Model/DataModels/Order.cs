@@ -3,16 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Project.Enums;
 
 namespace Project.Model;
-
-
-public enum OrderStatus
-{
-    Done,
-    InProgress,
-    Canceled
-}
 
 public class Order
 {
