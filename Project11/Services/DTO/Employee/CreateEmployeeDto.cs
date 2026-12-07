@@ -6,7 +6,11 @@ using System.Threading.Tasks;
 
 namespace Services.DTO.Employee
 {
-    internal class CreateEmployeeDto
+    public class CreateEmployeeDto
     {
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public decimal Salary { get; set; }
+        public DateTime HireDate { get; set; }
     }
 }

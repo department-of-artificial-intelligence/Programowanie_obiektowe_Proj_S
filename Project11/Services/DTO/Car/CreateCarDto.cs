@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace Services.DTO.Car
 {
-    internal class CreateCarDto
+    public class CreateCarDto
     {
+        public string Model { get; set; }
+        public decimal EnginePower { get; set; }
+        public decimal PricePerHour { get; set; }
     }
 }

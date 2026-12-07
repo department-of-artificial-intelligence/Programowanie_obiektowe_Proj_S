@@ -99,25 +99,25 @@ namespace Project1.Model
             Employees = employees;
             Cars = cars;
         }
-        public void AddEmployee(Employee employee)
-        {
-            if (employee == null) throw new ArgumentNullException("EmployeeOrEmployeesIsNull");
-            Employees.Add(employee);
-        }
-        public void RemoveEmployee(Employee employee)
-        {
-            if (employee == null) throw new ArgumentNullException("EmployeeOrEmployeesIsNull");
-            Employees.Remove(employee);
-        }
-        public void AddCar(Car car)
-        {
-            if (car == null) throw new ArgumentNullException("CarOrCarsIsNull");
-            Cars.Add(car);
-        }
-        public void RemoveCar(Car car)
-        {
-            if (car == null) throw new ArgumentNullException("CarOrCarsIsNull");
-            Cars.Remove(car);
-        }
+        //public void AddEmployee(Employee employee)
+        //{
+        //    if (employee == null) throw new ArgumentNullException("EmployeeOrEmployeesIsNull");
+        //    Employees.Add(employee);
+        //}
+        //public void RemoveEmployee(Employee employee)
+        //{
+        //    if (employee == null) throw new ArgumentNullException("EmployeeOrEmployeesIsNull");
+        //    Employees.Remove(employee);
+        //}
+        //public void AddCar(Car car)
+        //{
+        //    if (car == null) throw new ArgumentNullException("CarOrCarsIsNull");
+        //    Cars.Add(car);
+        //}
+        //public void RemoveCar(Car car)
+        //{
+        //    if (car == null) throw new ArgumentNullException("CarOrCarsIsNull");
+        //    Cars.Remove(car);
+        //}
     }
 }

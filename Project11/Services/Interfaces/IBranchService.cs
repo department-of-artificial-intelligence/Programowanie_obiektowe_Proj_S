@@ -11,5 +11,7 @@ namespace Services.Interfaces
     {
         void AddEmployee(Employee employee);
         void RemoveEmployee(Employee employee);
+        void AddCar(Car car);
+        void RemoveCar(Car car);
     }
 }

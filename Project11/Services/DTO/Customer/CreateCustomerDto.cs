@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace Services.DTO.Customer
 {
-    internal class CreateCustomerDto
+    public class CreateCustomerDto
     {
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string DrivingLicense { get; set; }
     }
 }
