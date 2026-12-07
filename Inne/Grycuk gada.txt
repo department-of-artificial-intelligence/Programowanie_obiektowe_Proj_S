@@ -1,0 +1,95 @@
+metody rozszerzajce
+
+public static extensions
+public static void compute<I> (this List<T> list)
+jest statyczna i metoda w niej tez 
+kluczowe jest "this", compute rozszerza liste
+
+mozemy to dokleic przez using project.extensions
+
+public static void print<T>(this IPrintable printer)
+
+
+
+
+
+-----------------------------------------------------------------
+
+mapper
+ORM
+
+zamiana bazy danych na aplikacje i aplikacje na baze
+
+wyrazenia lambda sa tlumaczone na sql
+
+interface iqureyable nie ienumerable
+uzyawac expression zamiast ... zeby nie pobierac calej bazy
+
+
+
+-----------------------------------------------------------------
+
+		6. Filmik Entity Framework Core
+
+sworzyc biblioteki klas DAL i Model
+
+DAL zalezy od Model
+ConsoleApp zaley od DAL i Model
+
+tworzenie tbeli:
+Id traktowane jako klucz glowny
+pola required
+string? nullowalny
+
+klasa ApplicationDBContext.cs, gotowy kod
+zeby dzialaly rzeczy typu DbSet<> trzeba dodac 
+prawnym na projekt i Manage NuGet Packages, mozna to zrobic skryptem
+...Core, Core.Design, Core.Tools, Core.SqlServer (wersje pakietu takie jak Project.DAL)
+
+
+do Project.ConsoleApp dodajemy appsetting.json, tam wklejamy connection string, musi miec Copy to Output Directory: Copy if newer
+
+instalujemy tez Console Hosting(?)
+
+gotowy kod do Program.cs
+
+Add-Migration Initial (ustawic projekt startowy)
+Update-Database (stworzenie bazy)
+
+mozna wejsc w Mirosoft SQL Sever Management Studio aby podejrzec tabele
+
+-----------------------------------------------------------------
+
+	7. EF + Services + InMemoryDb (Refaktoryzacja)
+
+
+private readonly ApplicationDbContext _context; 
+
+public Konstruktor(ApplicationDbContext context){
+_context=context;
+}
+
+dzieku takiemu podaniu bazy nie trzeba w kazdej metodzie pobierac bazy
+
+.AsNoTracting()
+readonly
+.ToList()
+.Adapt<>
+
+-47:41
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
