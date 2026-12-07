@@ -8,6 +8,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Services.DTO.Branch;
+using Services.Mapping;
 
 namespace Services.Services
 {
@@ -17,6 +19,12 @@ namespace Services.Services
         public BranchService(AppDbContext dbContext)
         {
             _dbContext = dbContext;
+        }
+
+        public async Task<List<BranchDto>> GetAllAsync()
+        {
+            var branches = await _dbContext.Branches.AsNoTracking().ToListAsync();
+            return branches.Select(b => b.ToDto()).ToList();
         }
 
         public async Task AddEmployeeToBranchAsync(int branchId, int employeeId)
@@ -59,5 +67,6 @@ namespace Services.Services
             branch.Cars.Remove(car);
             await _dbContext.SaveChangesAsync();
         }
+
     }
 }

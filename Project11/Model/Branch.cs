@@ -88,7 +88,7 @@ namespace Project1.Model
                 _cars = value;
             }
         }
-        public Branch(int id, string name, string address, string city, string phoneNumber, string openingHours, List<Employee> employees, List<Car> cars)
+        public Branch(int id, string name, string address, string city, string phoneNumber, string openingHours)
         {
             Id = id;
             Name = name;
@@ -96,28 +96,11 @@ namespace Project1.Model
             City = city;
             PhoneNumber = phoneNumber;
             OpeningHours = openingHours;
+        }
+        public Branch(int id, string name, string address, string city, string phoneNumber, string openingHours, List<Employee> employees, List<Car> cars):this(id, name, address, city, phoneNumber, openingHours)
+        {
             Employees = employees;
             Cars = cars;
         }
-        //public void AddEmployee(Employee employee)
-        //{
-        //    if (employee == null) throw new ArgumentNullException("EmployeeOrEmployeesIsNull");
-        //    Employees.Add(employee);
-        //}
-        //public void RemoveEmployee(Employee employee)
-        //{
-        //    if (employee == null) throw new ArgumentNullException("EmployeeOrEmployeesIsNull");
-        //    Employees.Remove(employee);
-        //}
-        //public void AddCar(Car car)
-        //{
-        //    if (car == null) throw new ArgumentNullException("CarOrCarsIsNull");
-        //    Cars.Add(car);
-        //}
-        //public void RemoveCar(Car car)
-        //{
-        //    if (car == null) throw new ArgumentNullException("CarOrCarsIsNull");
-        //    Cars.Remove(car);
-        //}
     }
 }
