@@ -11,7 +11,7 @@ manager.AddCustomer("Anna Kowalska", "anna@example.com");
 manager.AddCustomer("Jan Nowak", "jan@example.com");
 
 var bike1 = manager.AddBike("City Bike", 5.00m, "city");
-var bike2 = manager.AddBike("Mountain Bike", 8.00m, "moutain");
+var bike2 = manager.AddBike("Mountain Bike", 8.00m, "mountain");
 var bike3 = manager.AddBike("Trekking Bike", 7.00m, "electric");
 
 manager.AddBikeToStation(bike1.Id, centralStation.Id);
@@ -207,13 +207,13 @@ void AddBike()
     decimal price = decimal.Parse(Console.ReadLine() ?? "0");
     Console.WriteLine("Choose bike type: ");
     Console.WriteLine("1. City bike");
-    Console.WriteLine("2. Moutain bike");
+    Console.WriteLine("2. Mountain bike");
     Console.WriteLine("3. Electric bike");
     string typeChoice = Console.ReadLine() ?? "";
     string type = typeChoice switch
     {
         "1" => "city",
-        "2" => "moutain",
+        "2" => "mountain",
         "3" => "electric",
         _ => throw new InvalidOperationException("Invalid bike type"),
     };
