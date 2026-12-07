@@ -1,4 +1,5 @@
-﻿using DomowyBudzet.Model.DataModels;
+﻿using DomowyBudzet.DTO.DTOs;
+using DomowyBudzet.Model.DataModels;
 using DomowyBudzet.Service.Abstractions;
 using DomowyBudzet.Utils;
 
@@ -23,11 +24,20 @@ public class BudgetManager : IBudgetManager {
         Balance = transactions.Where(x => x.Type == TransactionType.Income).Sum(x => x.Amount) - transactions.Where(x => x.Type == TransactionType.Expense).Sum(x => x.Amount);
     }
 
-    public void AddTransaction(Transaction transaction) {
-        ArgumentNullException.ThrowIfNull(transaction, "Transaction has to be initialized (can't be null)");
+    public bool AddTransaction(AddTransactionDto transaction)
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(transaction, "Transaction has to be initialized (can't be null)");
 
-        Balance += transaction.GetSignedAmount();
-        _transactions.Add(transaction);
+            Balance += transaction.GetSignedAmount();
+            _transactions.Add(transaction);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
     public string GetBalance() { return $"{Balance:C}"; }
     public string GetTransactionHistory() { return "Transactions:\n" + string.Join("\n", Transactions); }
