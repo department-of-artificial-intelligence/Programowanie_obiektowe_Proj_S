@@ -9,9 +9,9 @@ namespace Services.Interfaces
 {
     public interface IBranchService
     {
-        void AddEmployee(Employee employee);
-        void RemoveEmployee(Employee employee);
-        void AddCar(Car car);
-        void RemoveCar(Car car);
+        Task AddEmployeeToBranchAsync(int branchId, int employeeId);
+        Task RemoveEmployeeFromBranchAsync(int branchId, int employeeId);
+        Task AddCarToBranchAsync(int branchId, int carId);
+        Task RemoveCarFromBranchAsync(int branchId, int carId);
     }
 }

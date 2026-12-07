@@ -1,4 +1,6 @@
 ﻿using DAL;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 using Project1.Model;
 using Services.Interfaces;
 using System;
@@ -17,29 +19,45 @@ namespace Services.Services
             _dbContext = dbContext;
         }
 
-        public void AddEmployee(Employee employee)
+        public async Task AddEmployeeToBranchAsync(int branchId, int employeeId)
         {
-            if (employee == null) throw new ArgumentNullException("Null");
-            if (_dbContext.Employees.Contains(employee)) throw new Exception("AlreadyAdded");
-            _dbContext.Employees.Add(employee);
+            var branch = await _dbContext.Branches.Include(b => b.Employees).FirstOrDefaultAsync(b => b.Id == branchId) 
+                ?? throw new KeyNotFoundException("NotFound");
+            var employee = await _dbContext.Employees.FindAsync(employeeId) 
+                ?? throw new KeyNotFoundException("NotFound");
+            if (branch.Employees.Any(e => e.Id == employeeId)) throw new Exception("AlreadyAdded");
+            branch.Employees.Add(employee);
+            await _dbContext.SaveChangesAsync();
         }
-        public void RemoveEmployee(Employee employee)
+        public async Task RemoveEmployeeFromBranchAsync(int branchId, int employeeId)
         {
-            if (employee == null) throw new ArgumentNullException("Null");
-            if (!_dbContext.Employees.Contains(employee)) throw new Exception("NotInTheList");
-            _dbContext.Employees.Remove(employee);
+            var branch = await _dbContext.Branches.Include(b => b.Employees).FirstOrDefaultAsync(b => b.Id == branchId)
+                ?? throw new KeyNotFoundException("NotFound");
+            var employee = await _dbContext.Employees.FindAsync(employeeId)
+                ?? throw new KeyNotFoundException("NotFound");
+            if (!branch.Employees.Any(e => e.Id == employeeId)) throw new Exception("NotInTheList");
+            branch.Employees.Remove(employee);
+            await _dbContext.SaveChangesAsync();
         }
-        public void AddCar(Car car)
+        public async Task AddCarToBranchAsync(int branchId, int carId)
         {
-            if (car == null) throw new ArgumentNullException("Null");
-            if (_dbContext.Cars.Contains(car)) throw new Exception("AlreadyAdded");
-            _dbContext.Cars.Add(car);
+            var branch = await _dbContext.Branches.Include(b => b.Cars).FirstOrDefaultAsync(b => b.Id == branchId)
+                ?? throw new KeyNotFoundException("NotFound");
+            var car = await _dbContext.Cars.FindAsync(carId)
+                ?? throw new KeyNotFoundException("NotFound");
+            if (branch.Cars.Any(c => c.Id == carId)) throw new Exception("AlreadyAdded");
+            branch.Cars.Add(car);
+            await _dbContext.SaveChangesAsync();
         }
-        public void RemoveCar(Car car)
+        public async Task RemoveCarFromBranchAsync(int branchId, int carId)
         {
-            if (car == null) throw new ArgumentNullException("Null");
-            if (!_dbContext.Cars.Contains(car)) throw new Exception("NotInTheList");
-            _dbContext.Cars.Remove(car);
+            var branch = await _dbContext.Branches.Include(b => b.Cars).FirstOrDefaultAsync(b => b.Id == branchId)
+                ?? throw new KeyNotFoundException("NotFound");
+            var car = await _dbContext.Cars.FindAsync(carId)
+                ?? throw new KeyNotFoundException("NotFound");
+            if (!branch.Cars.Any(c => c.Id == carId)) throw new Exception("NotInTheList");
+            branch.Cars.Remove(car);
+            await _dbContext.SaveChangesAsync();
         }
     }
 }
