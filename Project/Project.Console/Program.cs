@@ -11,12 +11,16 @@ using Project.Services.DTOs;
 using Project.Services.Interfaces;
 using Project.Services.Services;
 
-using var host = Host.CreateDefaultBuilder()
+IHost _host = Host.CreateDefaultBuilder()
     .ConfigureLogging(logging => logging.SetMinimumLevel(LogLevel.Warning))
     .ConfigureServices((context, services) =>
     {
-        services.AddDbContext<ApplicationDbContext>(o => o.UseSqlServer(
-            context.Configuration.GetConnectionString("DefaultConnection")));
+        var cns = context.Configuration
+            .GetConnectionString("DefaultConnection");
+
+        services.AddDbContext<ApplicationDbContext>(
+            options => options.UseSqlServer(cns));
+
         services.AddScoped<ICityService, CityService>();
         services.AddScoped<IDishIngridientService, DishIngridientService>();
         services.AddScoped<IDishService, DishService>();
@@ -28,12 +32,14 @@ using var host = Host.CreateDefaultBuilder()
         services.AddScoped<IStockItemService, StockItemService>();
         services.AddScoped<IStorageService, StorageServices>();
         services.AddScoped<ICustomerService, CustomerService>();
+
     }).Build();
+
 
 try
 {
     int? currentRestaurantId = null;
-    using (var scope = host.Services.CreateScope())
+    using (var scope = _host.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         currentRestaurantId = await db.Restaurants.OrderBy(r => r.Id)
@@ -43,10 +49,10 @@ try
     while (true)
     {
         Console.Clear();
-        using (var scope = host.Services.CreateScope())
+        using (var scope = _host.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            var restaurant = await db.Restaurants.AsNoTracking()
+            var restaurant = await db.Restaurants
                 .FirstOrDefaultAsync(r => r.Id == currentRestaurantId);
             Console.WriteLine("=== SYSTEM ZARZĄDZANIA RESTAURACJAMI ===");
             Console.WriteLine($"Restauracja: {restaurant?.Name ?? "Nie wybrano"}\n");
@@ -60,7 +66,7 @@ try
         while (true)
         {
             Console.Clear();
-            using var scope = host.Services.CreateScope();
+            using var scope = _host.Services.CreateScope();
             var p = scope.ServiceProvider;
             var db = p.GetRequiredService<ApplicationDbContext>();
             var chainService = p.GetRequiredService<IRestaurantChainService>();
