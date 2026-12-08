@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace System.Model
+namespace Korepetycje.Model
 {
     public class Tutor : Person
     {

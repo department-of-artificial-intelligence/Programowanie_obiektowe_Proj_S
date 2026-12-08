@@ -1,4 +1,4 @@
-﻿namespace System.Model
+﻿namespace Korepetycje.Model
 {
     public class Lesson : Activity
     {

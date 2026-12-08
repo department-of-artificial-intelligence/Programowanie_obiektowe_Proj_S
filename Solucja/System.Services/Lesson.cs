@@ -1,4 +1,4 @@
-﻿namespace System.Services
+﻿namespace Korepetycje.Services
 {
     public class Lesson : Activity
     {

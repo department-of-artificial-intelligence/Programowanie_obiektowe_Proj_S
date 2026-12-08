@@ -2,21 +2,12 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace System.Model
+namespace Korepetycje.Model
 {
     public abstract class Activity
     {
         public string Subject { get; set; }
-        public enum DayOfWeek
-        {
-            Monday,
-            Tuesday,
-            Wednesday,
-            Thursday,
-            Friday,
-            Saturday,
-            Sunday
-        }
+        public DayOfWeek Day { get; set; }
         public DateTime TimeOfStart { get; set; }
         public int Duration { get; set; } //in minutes
     }
