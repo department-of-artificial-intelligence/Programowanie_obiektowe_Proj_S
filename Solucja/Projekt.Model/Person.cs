@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace System.Model
+{
+    public abstract class Person
+    {
+        public string Name { get; set; }
+        public string Surname { get; set; }
+        public int Phone_Number { get; set; }
+        public string Address { get; set; }
+        public Schedule Schedule { get; set; }
+    }
+}

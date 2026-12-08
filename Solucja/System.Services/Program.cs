@@ -1,4 +1,4 @@
-﻿namespace ConsoleApp1
+﻿namespace System.Services
 {
     internal class Program
     {

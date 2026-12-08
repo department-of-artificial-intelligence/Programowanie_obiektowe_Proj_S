@@ -1,10 +1,10 @@
-﻿namespace Solucja.Projekt
+﻿namespace System.DAL
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("WIP!");
+            Console.WriteLine("Hello, World!");
         }
     }
 }
