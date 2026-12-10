@@ -1,6 +1,5 @@
 using ProxmoxManager.ConsoleUI.Helpers;
 using ProxmoxManager.Model.Services;
-using Spectre.Console;
 
 namespace ProxmoxManager.ConsoleUI.Menus;
 

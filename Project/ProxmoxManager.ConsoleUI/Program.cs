@@ -14,7 +14,8 @@ using ProxmoxManager.Model.Services;
 
         bool status = service.ImportStatusFromJson(jsonData);
         bool instances = service.ImportInstancesFromJson(jsonData);
-        if(status & instances)
+        bool storage = service.ImportStorageFromJson(jsonData);
+        if(status & instances & storage)
             AnsiConsole.MarkupLine("[green bold]Json imported successfully![/]");
         else
             AnsiConsole.MarkupLine("[red bold]Failed to import Json![/]");

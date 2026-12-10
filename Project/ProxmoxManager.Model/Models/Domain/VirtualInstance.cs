@@ -19,7 +19,7 @@ public abstract class VirtualInstance : IResourceAllocatable
     public int GetAllocatedCores() => AllocatedCores;
     public void ConfigureVirtualInstance(string name,int vmId, int ramMb, int cores,int diskSizeGb, bool isRunning)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if(vmId < 0) throw new ArgumentOutOfRangeException(nameof(vmId));
         if(cores <= 0) throw new ArgumentOutOfRangeException(nameof(cores));
         if(ramMb <= 0) throw new ArgumentOutOfRangeException(nameof(ramMb));

@@ -27,6 +27,14 @@ public class MainMenu
                     AnsiConsole.Clear();
                     new HardwareMenu(_service).Show();
                     break;
+                case MainMenuOption.Instances:
+                    AnsiConsole.Clear();
+                    new InstanceMenu(_service).Show();
+                    break;
+                case MainMenuOption.Storage:
+                    AnsiConsole.Clear();
+                    new StorageMenu(_service).Show();
+                    break;
                 case MainMenuOption.Exit:
                     isRunning = false;
                     break;
