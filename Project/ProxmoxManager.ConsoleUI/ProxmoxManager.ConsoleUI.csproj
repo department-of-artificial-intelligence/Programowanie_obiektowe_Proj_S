@@ -11,4 +11,12 @@
       <ProjectReference Include="..\ProxmoxManager.Model\ProxmoxManager.Model.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Spectre.Console" Version="0.57.2" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Navigation\" />
+    </ItemGroup>
+
 </Project>

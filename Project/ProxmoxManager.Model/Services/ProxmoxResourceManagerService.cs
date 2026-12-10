@@ -36,7 +36,8 @@ public class ProxmoxResourceManagerService
                 cpuModel:statusDto.CpuInfo.Model,
                 coreCount:statusDto.CpuInfo.CoreCount,
                 threads:statusDto.CpuInfo.Threads,
-                ramMb:statusDto.MemoryInfo.TotalRamMb
+                ramMb:statusDto.MemoryInfo.TotalRamMb,
+                cpuFrequencyMhz: statusDto.CpuInfo.Mhz
                 );
         }
         if(statusDto.RootFs != null)
@@ -111,16 +112,21 @@ public class ProxmoxResourceManagerService
 
         foreach (var storage in snapshotDto.Storage)
         {
-            var pool = new StoragePools();
+            var name = storage.Storage ?? string.Empty;
+            var pool = Node.StoragePools.FirstOrDefault(p => p.Name == name);
+            if (pool == null)
+            {
+                pool = new StoragePools();
+                Node.AddStoragePool(pool);
+            }
             pool.UpdateStoragePools(
-                name: storage.Storage ?? string.Empty,
+                name: name,
                 type: storage.Type ?? string.Empty,
                 totalCapacityGb: storage.TotalCapacityGb,
                 usedCapacityGb: storage.UsedCapacityGb,
                 availableCapacityGb: storage.AvailableCapacityGb,
                 status: storage.Status ?? string.Empty
                 );
-            Node.AddStoragePool(pool);
         }
         return true;
     }
@@ -147,7 +153,9 @@ public class ProxmoxResourceManagerService
         int ramMb,
         int cores,
         int diskSizeGb,
-        bool isRunning)
+        bool isRunning,
+        string osTemplate = "",
+        bool unprivileged = true)
     {
         if (!Node.IsConnected || Node.Hardware.TotalRamMb == 0)
             return false;
@@ -169,7 +177,10 @@ public class ProxmoxResourceManagerService
                 break;
 
             case InstanceType.Container:
+                if (string.IsNullOrWhiteSpace(osTemplate))
+                    return false;
                 var lxc = new LxcContainer();
+                lxc.ConfigureContainer(osTemplate, unprivileged);
                 instance = lxc;
                 break;
 

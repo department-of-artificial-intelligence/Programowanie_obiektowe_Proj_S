@@ -9,6 +9,8 @@ public class ProxmoxNode : IResourceAllocatable,IMonitorable
     public HardwareSpecs Hardware { get; private set; } = new ();
     public List<StoragePools> StoragePools { get; private set; } = [];
     public List<VirtualInstance> Instances { get; private set; } = [];
+    public int RootFsTotalCapacityGb { get; private set; }
+    public int RootFsUsedCapacityGb { get; private set; }
     
     public int GetAllocatedRamMb()
     {
@@ -39,9 +41,9 @@ public class ProxmoxNode : IResourceAllocatable,IMonitorable
     {
         IsConnected = isConnected;
     }
-    public void UpdateHardwareSpecs(string cpuModel, int coreCount,int threads, int ramMb)
+    public void UpdateHardwareSpecs(string cpuModel, int coreCount,int threads, int ramMb, double cpuFrequencyMhz)
     {
-        Hardware.UpdateHardwareSpecs(cpuModel,coreCount,threads,ramMb);
+        Hardware.UpdateHardwareSpecs(cpuModel,coreCount,threads,ramMb,cpuFrequencyMhz);
     }
     public void UpdateSystemInfo(string kernelVersion,long uptime)
     {
@@ -54,7 +56,8 @@ public class ProxmoxNode : IResourceAllocatable,IMonitorable
     }
     public void UpdateRootFs(int totalCapacityGb, int usedCapacityGb)
     {
-        StoragePools.ForEach(p => p.UpdateRootFs(totalCapacityGb, usedCapacityGb));
+        RootFsTotalCapacityGb = totalCapacityGb;
+        RootFsUsedCapacityGb = usedCapacityGb;
     }
     public void AddStoragePool(StoragePools storage)
     {

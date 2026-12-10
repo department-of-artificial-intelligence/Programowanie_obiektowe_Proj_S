@@ -34,7 +34,7 @@ public class StatusDto
         [JsonPropertyName("cpus")]
         public int Threads { get; set; }
         [JsonPropertyName("mhz")]
-        public string Mhz { get; set; } = string.Empty;
+        public double Mhz { get; set; }
     }
     //RamMemory
     public class MemoryInfoDto

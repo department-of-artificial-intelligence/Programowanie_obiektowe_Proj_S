@@ -20,9 +20,4 @@ public class StoragePools
         AvailableCapacityGb = availableCapacityGb;
         Status = status;
     }
-    public void UpdateRootFs(int totalCapacityGb, int usedCapacityGb)
-    {
-        TotalCapacityGb = totalCapacityGb;
-        UsedCapacityGb = usedCapacityGb;
-    }
 }
