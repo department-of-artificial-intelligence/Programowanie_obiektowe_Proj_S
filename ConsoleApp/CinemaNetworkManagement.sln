@@ -3,11 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35825.156
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CinemaNetworkManagement", "ConsoleApp\CinemaNetworkManagement.csproj", "{5CEDBDC9-39F1-44DE-9D7D-EE9E64B6C503}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CinemaNetworkManagement.ConsoleApp", "ConsoleApp\CinemaNetworkManagement.ConsoleApp.csproj", "{5CEDBDC9-39F1-44DE-9D7D-EE9E64B6C503}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CinemaNetworkManagement.Model", "CinemaNetworkManagement.Model\CinemaNetworkManagement.Model.csproj", "{D7E4A3C1-3F1B-432F-8F6A-FFBDFACEFB50}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model", "CinemaNetworkManagement.Model\Model.csproj", "{D7E4A3C1-3F1B-432F-8F6A-FFBDFACEFB50}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CinemaNetworkManagement.Logic", "CinemaNetworkManagement.Logic\CinemaNetworkManagement.Logic.csproj", "{E2F55401-3B57-418B-974C-AAB11A20CFC8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Logic", "CinemaNetworkManagement.Logic\CinemaNetworkManagement.Logic.csproj", "{E2F55401-3B57-418B-974C-AAB11A20CFC8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dal", "CinemaNetworkManagement.Dal\CinemaNetworkManagement.Dal.csproj", "{86549309-56E0-4AEB-A72A-11C141DE3843}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Tests\Tests.csproj", "{0D306188-D066-40F0-85AE-3F2018E9CF02}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -55,6 +59,30 @@ Global
 		{E2F55401-3B57-418B-974C-AAB11A20CFC8}.Release|x64.Build.0 = Release|Any CPU
 		{E2F55401-3B57-418B-974C-AAB11A20CFC8}.Release|x86.ActiveCfg = Release|Any CPU
 		{E2F55401-3B57-418B-974C-AAB11A20CFC8}.Release|x86.Build.0 = Release|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Debug|x64.Build.0 = Debug|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Debug|x86.Build.0 = Debug|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Release|Any CPU.Build.0 = Release|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Release|x64.ActiveCfg = Release|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Release|x64.Build.0 = Release|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Release|x86.ActiveCfg = Release|Any CPU
+		{86549309-56E0-4AEB-A72A-11C141DE3843}.Release|x86.Build.0 = Release|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Debug|x64.Build.0 = Debug|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Debug|x86.Build.0 = Debug|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Release|x64.ActiveCfg = Release|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Release|x64.Build.0 = Release|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Release|x86.ActiveCfg = Release|Any CPU
+		{0D306188-D066-40F0-85AE-3F2018E9CF02}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

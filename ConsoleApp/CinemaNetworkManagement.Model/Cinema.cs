@@ -1,37 +1,53 @@
-using System.Collections.Generic;
+namespace CinemaNetworkManagement.Model;
 
-namespace CinemaNetworkManagement.Model
+public class Cinema
 {
-    public class Cinema
+    private readonly List<ScreeningRoom> _rooms = new List<ScreeningRoom>();
+    private readonly List<Customer> _customers = new List<Customer>();
+
+    public int Id { get; }
+    public string Name { get; set; }
+    public string City { get; }
+    public string AddressLine { get; }
+    public bool IsActive { get; private set; }
+    public List<ScreeningRoom> Rooms => new List<ScreeningRoom>(_rooms);
+    public List<Customer> Customers => new List<Customer>(_customers);
+
+    public Cinema(int id, string name, string city, string addressLine)
     {
-        private readonly List<ScreeningRoom> _rooms;
-        private readonly List<Customer> _customers;
+        Id = id;
+        Name = name;
+        City = city;
+        AddressLine = addressLine;
+        IsActive = true;
+    }
 
-        public int Id { get; }
-        public string Name { get; set; }
-        public Address Address { get; }
-        public bool IsActive { get; private set; }
+    public bool RegisterCustomer(Customer customer)
+    {
+        if (!IsActive || customer.Id <= 0 || _customers.Exists(item => item.Id == customer.Id))
+            return false;
 
-        public List<ScreeningRoom> Rooms
-        {
-            get { return new List<ScreeningRoom>(_rooms); }
-        }
+        _customers.Add(customer);
+        return true;
+    }
 
-        public List<Customer> Customers
-        {
-            get { return new List<Customer>(_customers); }
-        }
+    public bool AddRoom(ScreeningRoom room)
+    {
+        if (!IsActive || room.Cinema != this || _rooms.Exists(existing => existing.Id == room.Id))
+            return false;
 
-        public Cinema(int id, string name, Address address)
-        {
-            Id = id;
-            Name = name;
-            Address = address;
-            IsActive = true;
-            _rooms = new List<ScreeningRoom>();
-            _customers = new List<Customer>();
-        }
+        _rooms.Add(room);
+        return true;
+    }
 
-    
+    public bool Deactivate()
+    {
+        DateTime now = DateTime.Now;
+        if (!IsActive || _rooms.SelectMany(room => room.Screenings)
+            .Any(screening => !screening.IsCancelled && screening.StartTime >= now))
+            return false;
+
+        IsActive = false;
+        return true;
     }
 }

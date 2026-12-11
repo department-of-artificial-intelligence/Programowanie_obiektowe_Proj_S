@@ -10,7 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CinemaNetworkManagement.Model\CinemaNetworkManagement.Model.csproj" />
+    <ProjectReference Include="..\CinemaNetworkManagement.Dal\CinemaNetworkManagement.Dal.csproj" />
+    <ProjectReference Include="..\CinemaNetworkManagement.Model\Model.csproj" />
     <ProjectReference Include="..\CinemaNetworkManagement.Logic\CinemaNetworkManagement.Logic.csproj" />
   </ItemGroup>
 

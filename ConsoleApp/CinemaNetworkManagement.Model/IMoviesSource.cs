@@ -1,11 +1,8 @@
-using System.Collections.Generic;
+namespace CinemaNetworkManagement.Model;
 
-namespace CinemaNetworkManagement.Model
+public interface IMoviesSource
 {
-    public interface IMoviesSource
-    {
-        List<Movie> AllMovies();
-        bool AddMovie(Movie movie);
-        bool UpdateMovie(Movie movie);
-    }
+    List<Movie> AllMovies();
+    bool AddMovie(Movie movie);
+    bool UpdateMovie(Movie movie);
 }
