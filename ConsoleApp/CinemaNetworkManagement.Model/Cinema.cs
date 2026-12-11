@@ -5,10 +5,10 @@ public class Cinema
     private readonly List<ScreeningRoom> _rooms = new List<ScreeningRoom>();
     private readonly List<Customer> _customers = new List<Customer>();
 
-    public int Id { get; }
+    public int Id { get; private set; }
     public string Name { get; set; }
-    public string City { get; }
-    public string AddressLine { get; }
+    public string City { get; private set; }
+    public string AddressLine { get; private set; }
     public bool IsActive { get; private set; }
     public List<ScreeningRoom> Rooms => new List<ScreeningRoom>(_rooms);
     public List<Customer> Customers => new List<Customer>(_customers);
