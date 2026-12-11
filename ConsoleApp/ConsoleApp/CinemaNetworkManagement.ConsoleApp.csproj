@@ -10,9 +10,23 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.23" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CinemaNetworkManagement.Dal\CinemaNetworkManagement.Dal.csproj" />
     <ProjectReference Include="..\CinemaNetworkManagement.Model\Model.csproj" />
     <ProjectReference Include="..\CinemaNetworkManagement.Logic\CinemaNetworkManagement.Logic.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
