@@ -14,7 +14,7 @@ namespace Project.ConsoleAPP
             IIotManager iotManager = new IOT_Manager();
 
             // 2. Dodawanie nowego pokoju poprzez serwis
-            iotManager.AddRoom("Salon");
+            iotManager.AddRoom("Salon");asdf
 
             // 3. Tworzenie obiektów z warstwy Model
             var radiator = new Radiator { Name = "Grzejnik - Salon" };
