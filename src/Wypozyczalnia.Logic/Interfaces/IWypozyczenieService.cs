@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Wypozyczalnia.Model;
+﻿using Wypozyczalnia.DTO.Wypozyczenia;
 
 
 namespace Wypozyczalnia.Logic.Interfaces;
 
 public interface IWypozyczenieService {
-    List<Wypozyczenie> PobierzWszystkie();
-    Wypozyczenie Wypozycz(Klient klient, Rower rower, DateTime start, DateTime koniec);
-    void Przedluz(Wypozyczenie wypozyczenie, int liczbaGodzin);
-    void Zakoncz(Wypozyczenie wypozyczenie);
-    List<Wypozyczenie> PobierzAktywne();
+    List<WypozyczenieResult> PobierzWszystkie();
+    List<WypozyczenieResult> PobierzAktywne();
+    WypozyczenieResult Wypozycz(int klientId, int rowerId, DateTime start, DateTime koniec);
+    WypozyczenieResult Zakoncz(int wypozyczenieId);
 }

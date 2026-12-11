@@ -1,6 +1,7 @@
 ﻿using Wypozyczalnia.DAL;
+using Wypozyczalnia.DTO.Klienci;
 using Wypozyczalnia.Logic.Interfaces;
-using Wypozyczalnia.Model;
+using Wypozyczalnia.Logic.Mapowanie;
 
 namespace Wypozyczalnia.Logic;
 
@@ -11,7 +12,8 @@ public class KlientService : IKlientService {
         _context = context;
     }
 
-    public List<Klient> PobierzWszystkich() {
-        return _context.Klienci.ToList();
+    public List<KlientResult> PobierzWszystkich() {
+        var klienci = _context.Klienci.ToList();
+        return klienci.Select(k => k.ToResult()).ToList();
     }
 }

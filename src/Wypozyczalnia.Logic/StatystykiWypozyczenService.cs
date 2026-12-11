@@ -1,21 +1,35 @@
-﻿using Wypozyczalnia.DTO.Statystyki;
+﻿using Microsoft.EntityFrameworkCore;
+using Wypozyczalnia.DAL;
+using Wypozyczalnia.DTO.Statystyki;
 using Wypozyczalnia.Logic.Interfaces;
-using Wypozyczalnia.Model;
 
 namespace Wypozyczalnia.Logic;
 
 public class StatystykiWypozyczenService : IStatystykiWypozyczenService {
-    public decimal LacznyPrzychod(IEnumerable<Wypozyczenie> wypozyczenia) =>
-        wypozyczenia.Where(w => w.Zakonczone)
-            .Sum(w => w.Platnosc.Kwota);
+    private readonly ApplicationDbContext _context;
+
+    public StatystykiWypozyczenService(ApplicationDbContext context) { 
+        _context = context;
+    }
+
+    public decimal LacznyPrzychod() =>
+        _context.Platnosci
+            .Where(p => p.CzyOplacona)
+            .Sum(p => p.Kwota);
 
     // grupowanie
-    public List<StatystykaKlienta> StatystykiKlientow(IEnumerable<Wypozyczenie> wypozyczenia) =>
-        wypozyczenia.GroupBy(w => w.Klient)
-            .Select(g => new StatystykaKlienta {
-                Imie = g.Key.Imie,
+    public List<StatystykaKlienta> StatystykiKlientow()
+    {
+        var wypozyczenia = _context.Wypozyczenia
+            .Include(w => w.Klient)
+            .Include(w => w.Platnosc)
+            .ToList();
+        return wypozyczenia.GroupBy(w => w.Klient.Imie)
+            .Select(g => new StatystykaKlienta
+            {
+                Imie = g.Key,
                 LiczbaWypozyczen = g.Count(),
                 LacznaKwota = g.Where(w => w.Zakonczone).Sum(w => w.Platnosc.Kwota)
-            })
-        .ToList();
+            }).ToList();
+    }
 }

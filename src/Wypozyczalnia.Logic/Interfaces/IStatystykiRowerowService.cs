@@ -1,13 +1,11 @@
-﻿using Wypozyczalnia.DTO.Statystyki;
-using Wypozyczalnia.Model;
+﻿using Wypozyczalnia.DTO.Rowery;
+using Wypozyczalnia.DTO.Statystyki;
 
 namespace Wypozyczalnia.Logic.Interfaces;
 
 public interface IStatystykiRowerowService {
-    int LiczbaDostepnych(IEnumerable<Rower> rowery);
-    decimal SredniaCenaZaGodzine(IEnumerable<Rower> rowery);
-    Rower? NajdrozszyRower(IEnumerable<Rower> rowery);
-    List<Rower> DostepneTanszeNiz(IEnumerable<Rower> rowery, decimal maksCena);
-
-    List<StatystykaTypuRoweru> StatystykiTypow(IEnumerable<Rower> rowery);
+    int LiczbaDostepnych();
+    decimal SredniaCenaZaGodzine();
+    RowerResult? NajdrozszyRower();
+    List<StatystykaTypuRoweru> StatystykiTypow();
 }

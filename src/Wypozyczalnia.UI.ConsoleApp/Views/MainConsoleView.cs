@@ -50,23 +50,17 @@ public class MainConsoleView {
     }
 
     private void Wypozycz() {
-        var klienci = _klientService.PobierzWszystkich();
-        for (int i = 0; i < klienci.Count; i++) {
-            Console.WriteLine($"[{i + 1}] {klienci[i].Imie}");
-        }
-        Console.Write("Numer klienta: ");
-        var klient = klienci[int.Parse(Console.ReadLine()!) - 1];
+        _klientService.PobierzWszystkich().Print();
+        Console.Write("Id klienta: ");
+        int klientId = int.Parse(Console.ReadLine()!);
 
-        var rowery = _rowerService.PobierzWszystkie();
-        for (int i = 0; i < rowery.Count; i++) {
-            Console.WriteLine($"[{i + 1}] {rowery[i].Nazwa}, {rowery[i].CenaZaGodzine} zł/h ({rowery[i].Status})");
-        }
-        Console.Write("Numer roweru: ");
-        var rower = rowery[int.Parse(Console.ReadLine()!) - 1];
+        _rowerService.PobierzWszystkie().Print();
+        Console.Write("Id roweru: ");
+        int rowerId = int.Parse(Console.ReadLine()!);
 
-        var wypozyczenie = _wypozyczenieService.Wypozycz(klient, rower, DateTime.Now, DateTime.Now.AddHours(2));
-        Console.WriteLine("Wypożyczono: ");
-        wypozyczenie.Print();
+        var wynik = _wypozyczenieService.Wypozycz(klientId, rowerId, DateTime.Now, DateTime.Now.AddHours(2));
+        Console.WriteLine("Wypożyczono:");
+        wynik.Print();
     }
 
     private void Zakoncz() {
@@ -74,31 +68,26 @@ public class MainConsoleView {
         if(aktywne.Count == 0) {
             Console.WriteLine("Brak aktywnych wypożyczeń."); return;
         }
-        for(int i = 0; i < aktywne.Count; i++) {
-            Console.WriteLine($"[{i + 1}] {aktywne[i]}");
-        }
-        Console.Write("Numer wypożyczenia: ");
-        var wypozyczenie = aktywne[int.Parse(Console.ReadLine()!) - 1];
+        aktywne.Print();
+        Console.Write("Id wypożyczenia: ");
+        int id = int.Parse(Console.ReadLine()!);
 
-        _wypozyczenieService.Zakoncz(wypozyczenie);
-        wypozyczenie.Platnosc.Print();
+        var wynik = _wypozyczenieService.Zakoncz(id);
+        wynik.Print();
     }
 
     private void Statystyki() {
-        var rowery = _rowerService.PobierzWszystkie();
-        var wypozyczenia = _wypozyczenieService.PobierzWszystkie();
-
-        Console.WriteLine($"Dostępne rowery: {_statystykiRowerowService.LiczbaDostepnych(rowery)}");
-        Console.WriteLine($"Średnia cena/h: {_statystykiRowerowService.SredniaCenaZaGodzine(rowery):F2} zł");
-        Console.WriteLine($"Najdroższy rower: {_statystykiRowerowService.NajdrozszyRower(rowery)?.Nazwa}");
-        Console.WriteLine($"Przychód: {_statystykiWypozyczenService.LacznyPrzychod(wypozyczenia)} zł");
+        Console.WriteLine($"Dostępne rowery: {_statystykiRowerowService.LiczbaDostepnych()}");
+        Console.WriteLine($"Średnia cena/h: {_statystykiRowerowService.SredniaCenaZaGodzine():F2} zł");
+        Console.WriteLine($"Najdroższy rower: {_statystykiRowerowService.NajdrozszyRower()}");
+        Console.WriteLine($"Przychód: {_statystykiWypozyczenService.LacznyPrzychod()} zł");
 
         Console.WriteLine("\n ---- Rodzaje rowerów ----");
-        foreach (var z in _statystykiRowerowService.StatystykiTypow(rowery))
+        foreach (var z in _statystykiRowerowService.StatystykiTypow())
             Console.WriteLine(z);
 
         Console.WriteLine("\n--- Klienci ---");
-        foreach (var z in _statystykiWypozyczenService.StatystykiKlientow(wypozyczenia))
+        foreach (var z in _statystykiWypozyczenService.StatystykiKlientow())
             Console.WriteLine(z);
     }
 
