@@ -1,7 +1,14 @@
 using System.Globalization;
+using CinemaNetworkManagement.ConsoleApp.Database;
 using CinemaNetworkManagement.Dal;
 using CinemaNetworkManagement.Logic;
 using CinemaNetworkManagement.Model;
+
+if (args.Contains("--db-demo"))
+{
+    CinemaSaveAndLoadCheck.Run();
+    return 0;
+}
 
 InMemorySource source = new InMemorySource();
 CinemaNetwork network = new CinemaNetwork("Siec kin", source);
