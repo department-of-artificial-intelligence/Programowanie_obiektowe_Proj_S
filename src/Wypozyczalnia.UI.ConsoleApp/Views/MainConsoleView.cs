@@ -54,7 +54,7 @@ public class MainConsoleView {
         Console.Write("Id klienta: ");
         int klientId = int.Parse(Console.ReadLine()!);
 
-        _rowerService.PobierzWszystkie().Print();
+        _rowerService.PobierzGdzie(r => r.Status == Model.StatusRoweru.Dostepny).Print();
         Console.Write("Id roweru: ");
         int rowerId = int.Parse(Console.ReadLine()!);
 

@@ -64,6 +64,7 @@ public class WypozyczenieService : IWypozyczenieService
 
     public List<WypozyczenieResult> PobierzWszystkie() {
         var wypozyczenia = _context.Wypozyczenia
+            .AsNoTracking()
             .Include(w => w.Klient)
             .Include(w => w.Rower)
             .Include(w => w.Platnosc)
@@ -73,6 +74,7 @@ public class WypozyczenieService : IWypozyczenieService
 
     public List<WypozyczenieResult> PobierzAktywne() {
         var aktywne = _context.Wypozyczenia
+            .AsNoTracking()
             .Include(w=> w.Klient)
             .Include(w => w.Rower)
             .Include(w=> w.Platnosc)

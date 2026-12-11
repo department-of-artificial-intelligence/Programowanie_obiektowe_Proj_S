@@ -3,6 +3,8 @@ using Wypozyczalnia.DTO.Rowery;
 using Wypozyczalnia.Logic.Interfaces;
 using Wypozyczalnia.Logic.Mapowanie;
 using Wypozyczalnia.Model;
+using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace Wypozyczalnia.Logic;
 public class RowerService : IRowerService {
@@ -16,7 +18,7 @@ public class RowerService : IRowerService {
     }
 
     public List<RowerResult> PobierzWszystkie() {
-        var rowery = _context.Rowery.ToList();
+        var rowery = _context.Rowery.AsNoTracking().ToList();
         return rowery.Select(r => r.ToResult()).ToList();
     }
 
@@ -32,5 +34,13 @@ public class RowerService : IRowerService {
         _context.SaveChanges();
 
         return rower.ToResult();
+    }
+
+    public List<RowerResult> PobierzGdzie(Expression<Func<Rower, bool>> filtr) {
+        var rowery = _context.Rowery
+            .AsNoTracking()
+            .Where(filtr)
+            .ToList();
+        return rowery.Select(r=> r.ToResult()).ToList();
     }
 }

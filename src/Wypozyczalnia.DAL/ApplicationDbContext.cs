@@ -6,13 +6,14 @@ namespace Wypozyczalnia.DAL;
 public class ApplicationDbContext : DbContext {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options): base(options) { }
 
-    public DbSet<Klient> Klienci { get; set; } = null!;
-    public DbSet<Rower> Rowery { get; set; } = null!;
-    public DbSet<Stacja> Stacje { get; set; } = null!;
-    public DbSet<Wypozyczenie> Wypozyczenia { get; set; } = null!;
-    public DbSet<Platnosc> Platnosci { get; set; } = null!;
+    public DbSet<Klient> Klienci { get; set; }
+    public DbSet<Rower> Rowery { get; set; }
+    public DbSet<Stacja> Stacje { get; set; }
+    public DbSet<Wypozyczenie> Wypozyczenia { get; set; }
+    public DbSet<Platnosc> Platnosci { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<RowerMiejski>();
         modelBuilder.Entity<RowerElektryczny>();
 
