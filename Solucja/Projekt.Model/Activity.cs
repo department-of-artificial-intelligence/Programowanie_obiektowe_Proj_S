@@ -6,6 +6,7 @@ namespace Korepetycje.Model
 {
     public abstract class Activity
     {
+        public int Id { get; set; }
         public string Subject { get; set; }
         public DayOfWeek Day { get; set; }
         public DateTime TimeOfStart { get; set; }

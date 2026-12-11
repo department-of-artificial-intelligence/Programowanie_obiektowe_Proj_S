@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Projekt.Model\Korepetycje.Model.csproj" />
+    <ProjectReference Include="..\System.DAL\Korepetycje.DAL.csproj" />
+  </ItemGroup>
+
 </Project>
