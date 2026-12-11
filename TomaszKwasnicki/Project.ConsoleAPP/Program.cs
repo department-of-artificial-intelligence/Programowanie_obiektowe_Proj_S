@@ -10,7 +10,7 @@ namespace Project.ConsoleAPP
         {
             Console.WriteLine("--- URUCHAMIANIE SYSTEMU SMART HOME afasdfsdsdf---");
 
-            // 1. Inicjalizacja warstwy Services (Menedżer zarządzania)
+            // 1. Inicjalizacja warstwy Services (Menedżer zarządzania)asdf
             IIotManager iotManager = new IOT_Manager();
 
             // 2. Dodawanie nowego pokoju poprzez serwis
