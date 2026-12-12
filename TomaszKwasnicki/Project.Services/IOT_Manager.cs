@@ -1,59 +1,165 @@
-﻿using Project.Model;
-// Musisz zaimportować przestrzeń nazw z projektu Model:
-using Project.Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Project.Data;
+using Project.Model;
 
 namespace Project.Services
 {
-
     public class IOT_Manager : IIotManager
     {
-        // Lista pokoi pochodząca z projektu Model
-        public List<Room> Rooms { get; private set; } = new List<Room>();
+        public string RoomName { get; set; } = string.Empty;
+        public List<Room> Rooms { get; } = new List<Room>();
+
+        public IOT_Manager()
+        {
+            EnsureDatabaseCreated();
+        }
+
+        private void EnsureDatabaseCreated()
+        {
+            using var db = new SmartHomeContext();
+            db.Database.EnsureCreated();
+        }
 
         public void AddRoom(string roomName)
         {
-            if (!Rooms.Any(r => r.Field == roomName))
+            if (string.IsNullOrWhiteSpace(roomName))
+                return;
+
+            string normalized = roomName.Trim();
+            if (!Rooms.Any(r => r.Field.Equals(normalized, StringComparison.OrdinalIgnoreCase)))
             {
-                Rooms.Add(new Room { Field = roomName });
+                Rooms.Add(new Room { Field = normalized });
             }
         }
 
-        // KLUCZOWY ELEMENT ODPOWIADAJĄCY PROFESOROWI:
-        // Zarządzanie i dodawanie nowych urządzeń do odpowiedniego pokoju
         public void RegisterDeviceToRoom(string roomName, Iot_Device device)
         {
-            var room = Rooms.FirstOrDefault(r => r.Field == roomName);
+            if (device == null || string.IsNullOrWhiteSpace(roomName))
+                return;
+
+            var room = Rooms.FirstOrDefault(r => r.Field.Equals(roomName.Trim(), StringComparison.OrdinalIgnoreCase));
             if (room == null)
             {
-                // Jeśli pokój nie istnieje, możemy go automatycznie utworzyć
-                room = new Room { Field = roomName };
+                room = new Room { Field = roomName.Trim() };
                 Rooms.Add(room);
             }
 
-            // Sprawdzamy typ urządzenia (dziedziczenie z Modelu) i dodajemy do odpowiedniej kolekcji
             if (device is Actuating_Device actuatingDevice)
             {
-                room.ActuatingDevices.Add(actuatingDevice);
+                if (!room.ActuatingDevices.Contains(actuatingDevice))
+                    room.ActuatingDevices.Add(actuatingDevice);
             }
             else if (device is Sensors sensor)
             {
-                room.SensorsList.Add(sensor);
+                if (!room.SensorsList.Contains(sensor))
+                    room.SensorsList.Add(sensor);
+            }
+        }
+
+        public double SaveAverageForRoom(string roomName)
+        {
+            var room = Rooms.FirstOrDefault(r => r.Field.Equals(roomName.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (room == null || room.SensorsList.Count == 0)
+                return 0.0;
+
+            double average = room.SensorsList.Average(s => (double)s.ReadValue());
+
+            using var db = new SmartHomeContext();
+            db.AverageRecords.Add(new AverageRecord
+            {
+                RoomName = room.Field,
+                AverageValue = average,
+                SavedAt = DateTime.Now
+            });
+            db.SaveChanges();
+
+            return average;
+        }
+
+        public int SaveFixedDataForRoom(string roomName)
+        {
+            var room = Rooms.FirstOrDefault(r => r.Field.Equals(roomName.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (room == null)
+                return 0;
+
+            var records = new List<FixedDeviceConfigRecord>();
+            DateTime now = DateTime.Now;
+
+            foreach (var sensor in room.SensorsList)
+            {
+                float? minVal = sensor is TemperatureSensor tempSensor ? tempSensor.MinTemp : null;
+                float? maxVal = sensor is TemperatureSensor tSensor ? tSensor.MaxTemp
+                              : sensor is HumiditySensor humSensor ? humSensor.CritVal
+                              : null;
+
+                records.Add(new FixedDeviceConfigRecord
+                {
+                    RoomName = room.Field,
+                    DeviceName = sensor.Name,
+                    DeviceType = sensor.GetType().Name,
+                    MinThreshold = minVal,
+                    MaxThreshold = maxVal,
+                    UpdatedAt = now
+                });
             }
 
-            Console.WriteLine($"[Service] Zarejestrowano nowe urządzenie '{device.Name}' w pokoju '{roomName}'.");
+            foreach (var actuator in room.ActuatingDevices)
+            {
+                records.Add(new FixedDeviceConfigRecord
+                {
+                    RoomName = room.Field,
+                    DeviceName = actuator.Name,
+                    DeviceType = actuator.GetType().Name,
+                    MinThreshold = null,
+                    MaxThreshold = null,
+                    UpdatedAt = now
+                });
+            }
+
+            if (records.Count == 0)
+                return 0;
+
+            using var db = new SmartHomeContext();
+            db.FixedDeviceConfigs.AddRange(records);
+            db.SaveChanges();
+
+            return records.Count;
+        }
+
+        public List<AverageRecord> GetRecentAverages(int count = 5)
+        {
+            using var db = new SmartHomeContext();
+            return db.AverageRecords
+                .OrderByDescending(r => r.Id)
+                .Take(count)
+                .ToList();
+        }
+
+        public void EvaluateAllRooms()
+        {
+            foreach (var room in Rooms)
+            {
+                room.EvaluateConditions();
+            }
         }
 
         public void UpdateDashboard()
         {
-            // Logika odświeżania stanu systemowego / widoków
+            EvaluateAllRooms();
         }
 
         public void SaveDataToDB()
         {
-            // Logika zapisu stanu do bazy danych
+            foreach (var room in Rooms)
+            {
+                SaveFixedDataForRoom(room.Field);
+                if (room.SensorsList.Count > 0)
+                {
+                    SaveAverageForRoom(room.Field);
+                }
+            }
         }
     }
 }
