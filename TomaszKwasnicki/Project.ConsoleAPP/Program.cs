@@ -9,7 +9,7 @@ namespace Project.ConsoleAPP
         static void Main(string[] args)
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
-            Console.WriteLine("=== SYSTEM SMART HOME (N-Tier + EF Core) ===");
+            Console.WriteLine("=== SYSTEM SMART HOME ===");
 
             var manager = new IOT_Manager();
             SeedInitialData(manager);
