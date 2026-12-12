@@ -8,5 +8,6 @@
     <ProjectReference Include="..\CinemaNetworkManagement.Dal\CinemaNetworkManagement.Dal.csproj" />
     <ProjectReference Include="..\CinemaNetworkManagement.DTO\DTO.csproj" />
     <ProjectReference Include="..\CinemaNetworkManagement.Model\Model.csproj" />
+    <ProjectReference Include="..\CinemaNetworkManagement.Utils\Utils.csproj" />
   </ItemGroup>
 </Project >

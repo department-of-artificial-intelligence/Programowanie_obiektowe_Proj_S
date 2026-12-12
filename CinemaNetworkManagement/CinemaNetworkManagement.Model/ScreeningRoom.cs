@@ -12,14 +12,13 @@ public class ScreeningRoom
 
     private ScreeningRoom() { }
 
-    public ScreeningRoom(int id, string name, Cinema cinema, int rows, int seatsPerRow)
+    public ScreeningRoom(string name, Cinema cinema, int rows, int seatsPerRow)
     {
         if (rows <= 0)
             throw new ArgumentOutOfRangeException(nameof(rows));
         if (seatsPerRow <= 0 || (long)rows * seatsPerRow > int.MaxValue)
             throw new ArgumentOutOfRangeException(nameof(seatsPerRow));
 
-        Id = id;
         Name = name;
         CinemaId = cinema.Id;
         Cinema = cinema;

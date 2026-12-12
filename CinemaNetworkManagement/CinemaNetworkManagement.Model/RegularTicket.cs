@@ -6,8 +6,8 @@ public class RegularTicket : Ticket
 
     private RegularTicket() { }
 
-    public RegularTicket(int id, SeatPool seatPool, int row, int seatNumber)
-        : base(id, seatPool, row, seatNumber) { }
+    public RegularTicket(SeatPool seatPool, int row, int seatNumber)
+        : base(seatPool, row, seatNumber) { }
 
     public override decimal CalculatePrice() => Fare;
 }

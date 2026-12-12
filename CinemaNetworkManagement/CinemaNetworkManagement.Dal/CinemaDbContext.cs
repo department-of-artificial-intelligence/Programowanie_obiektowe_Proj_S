@@ -27,9 +27,6 @@ public class CinemaDbContext : DbContext
         var employee = modelBuilder.Entity<Employee>();
         var employment = modelBuilder.Entity<Employment>();
 
-        foreach (var entity in modelBuilder.Model.GetEntityTypes())
-            modelBuilder.Entity(entity.ClrType).Property("Id").ValueGeneratedNever();
-
         cinema.HasMany(item => item.Rooms).WithOne(item => item.Cinema)
             .HasForeignKey(item => item.CinemaId).OnDelete(DeleteBehavior.NoAction);
         cinema.Navigation(item => item.Rooms).HasField("_rooms").UsePropertyAccessMode(PropertyAccessMode.Field);

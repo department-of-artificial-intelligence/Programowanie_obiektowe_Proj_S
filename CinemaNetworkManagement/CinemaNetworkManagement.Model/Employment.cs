@@ -15,9 +15,8 @@ public class Employment
 
     private Employment() { }
 
-    public Employment(int id, Employee employee, Cinema cinema, string position, decimal salary, DateTime startDate)
+    public Employment(Employee employee, Cinema cinema, string position, decimal salary, DateTime startDate)
     {
-        Id = id;
         EmployeeId = employee.Id;
         Employee = employee;
         CinemaId = cinema.Id;

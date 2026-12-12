@@ -15,9 +15,8 @@ public class SeatPool
 
     private SeatPool() { }
 
-    public SeatPool(int id, Movie movie, ScreeningRoom room)
+    public SeatPool(Movie movie, ScreeningRoom room)
     {
-        Id = id;
         MovieId = movie.Id;
         Movie = movie;
         RoomId = room.Id;
@@ -35,8 +34,7 @@ public class SeatPool
 
     public bool SellTicket(Ticket ticket)
     {
-        if (ticket.SeatPool != this || ticket.Id <= 0 ||
-            _tickets.Exists(existing => existing.Id == ticket.Id) ||
+        if (ticket.SeatPool != this ||
             !IsSeatAvailable(ticket.Row, ticket.SeatNumber) || !ticket.Sell())
             return false;
 
@@ -44,5 +42,5 @@ public class SeatPool
         return true;
     }
 
-    public bool CancelTicket(int ticketId) => _tickets.Find(ticket => ticket.Id == ticketId)?.Cancel() == true;
+    public bool CancelTicket(int ticketId) => ticketId > 0 && _tickets.Find(ticket => ticket.Id == ticketId)?.Cancel() == true;
 }

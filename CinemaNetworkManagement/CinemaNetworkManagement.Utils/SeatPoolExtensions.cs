@@ -1,6 +1,6 @@
 using CinemaNetworkManagement.Model;
 
-namespace CinemaNetworkManagement.Logic;
+namespace CinemaNetworkManagement.Utils;
 
 public static class SeatPoolExtensions
 {

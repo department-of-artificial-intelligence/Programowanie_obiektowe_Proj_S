@@ -22,6 +22,7 @@
     <ProjectReference Include="..\CinemaNetworkManagement.DTO\DTO.csproj" />
     <ProjectReference Include="..\CinemaNetworkManagement.Model\Model.csproj" />
     <ProjectReference Include="..\CinemaNetworkManagement.Logic\CinemaNetworkManagement.Logic.csproj" />
+    <ProjectReference Include="..\CinemaNetworkManagement.Utils\Utils.csproj" />
   </ItemGroup>
 
   <ItemGroup>

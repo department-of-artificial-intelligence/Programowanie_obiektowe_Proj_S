@@ -15,11 +15,11 @@ public class EmployeeTests
     {
         DateTime start = new DateTime(2026, 12, 1);
         DateTime end = start.AddDays(1);
-        Employee employee = new Employee(1, "Jan", "Kowalski");
-        Cinema firstCinema = new Cinema(1, "Centrum", "Czestochowa", "Kinowa 1");
-        Cinema secondCinema = new Cinema(2, "Polnoc", "Czestochowa", "Kinowa 2");
-        Employment first = new Employment(1, employee, firstCinema, "Kasjer", 4500m, start);
-        Employment second = new Employment(2, employee, secondCinema, "Kasjer", 4500m, end);
+        Employee employee = new Employee("Jan", "Kowalski");
+        Cinema firstCinema = new Cinema("Centrum", "Czestochowa", "Kinowa 1");
+        Cinema secondCinema = new Cinema("Polnoc", "Czestochowa", "Kinowa 2");
+        Employment first = new Employment(employee, firstCinema, "Kasjer", 4500m, start);
+        Employment second = new Employment(employee, secondCinema, "Kasjer", 4500m, end);
 
         Assert.False(employee.IsEmployed);
         Assert.True(employee.AddEmployment(first));
@@ -35,6 +35,27 @@ public class EmployeeTests
     }
 
     [Fact]
+    public void SalaryMustBePositiveAndFitTheDatabaseColumn()
+    {
+        var options = new DbContextOptionsBuilder<CinemaDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        using CinemaDbContext db = new CinemaDbContext(options);
+        ICinemaNetwork network = new CinemaNetwork(db);
+        IEmployeeManager employees = new EmployeeManager(db);
+        Assert.Equal(1, network.AddCinema(new AddCinemaDto("Centrum", "Krakow", "Rynek 1")));
+        NewEmployeeDto employee = new NewEmployeeDto("Jan", "Nowak");
+        EmploymentDto tooHigh = new EmploymentDto(1, "Kasjer", 10_000_000_000_000_000m, DateTime.Today);
+        EmploymentDto zero = new EmploymentDto(1, "Kasjer", 0m, DateTime.Today);
+        EmploymentDto valid = new EmploymentDto(1, "Kasjer", 9_999_999_999_999_999.99m, DateTime.Today);
+
+        Assert.Null(employees.HireNewEmployee(employee, tooHigh));
+        Assert.Null(employees.HireNewEmployee(employee, zero));
+        Assert.Empty(db.Employees);
+        Assert.Empty(db.Employments);
+        Assert.NotNull(employees.HireNewEmployee(employee, valid));
+    }
+
+    [Fact]
     public void CinemaCanBeRemovedOnlyAfterItsActiveEmploymentEnds()
     {
         var options = new DbContextOptionsBuilder<CinemaDbContext>()
@@ -42,7 +63,7 @@ public class EmployeeTests
         using CinemaDbContext db = new CinemaDbContext(options);
         DateTime start = new DateTime(2026, 12, 1);
         IEmployeeManager employees = new EmployeeManager(db);
-        CinemaNetwork network = new CinemaNetwork(db);
+        ICinemaNetwork network = new CinemaNetwork(db);
 
         Assert.Equal(1, network.AddCinema(new AddCinemaDto("Centrum", "Czestochowa", "Kinowa 1")));
         CinemaResult cinema = Assert.Single(network.GetCinemas());
@@ -70,7 +91,7 @@ public class EmployeeTests
         var options = new DbContextOptionsBuilder<CinemaDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
         using CinemaDbContext db = new CinemaDbContext(options);
-        CinemaNetwork network = new CinemaNetwork(db);
+        ICinemaNetwork network = new CinemaNetwork(db);
         IEmployeeManager employees = new EmployeeManager(db);
         DateTime start = new DateTime(2026, 12, 1);
         Assert.Equal(1, network.AddCinema(new AddCinemaDto("Centrum", "Krakow", "Rynek 1")));

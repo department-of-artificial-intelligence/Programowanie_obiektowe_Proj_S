@@ -25,7 +25,10 @@ namespace CinemaNetworkManagement.Dal.Migrations
             modelBuilder.Entity("CinemaNetworkManagement.Model.Cinema", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AddressLine")
                         .IsRequired()
@@ -50,7 +53,10 @@ namespace CinemaNetworkManagement.Dal.Migrations
             modelBuilder.Entity("CinemaNetworkManagement.Model.Employee", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -68,7 +74,10 @@ namespace CinemaNetworkManagement.Dal.Migrations
             modelBuilder.Entity("CinemaNetworkManagement.Model.Employment", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CinemaId")
                         .HasColumnType("int");
@@ -104,7 +113,10 @@ namespace CinemaNetworkManagement.Dal.Migrations
             modelBuilder.Entity("CinemaNetworkManagement.Model.Movie", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("LicenseCost")
                         .HasPrecision(28, 12)
@@ -122,7 +134,10 @@ namespace CinemaNetworkManagement.Dal.Migrations
             modelBuilder.Entity("CinemaNetworkManagement.Model.ScreeningRoom", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CinemaId")
                         .HasColumnType("int");
@@ -147,7 +162,10 @@ namespace CinemaNetworkManagement.Dal.Migrations
             modelBuilder.Entity("CinemaNetworkManagement.Model.SeatPool", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<bool>("IsOpen")
                         .HasColumnType("bit");
@@ -172,7 +190,10 @@ namespace CinemaNetworkManagement.Dal.Migrations
             modelBuilder.Entity("CinemaNetworkManagement.Model.Ticket", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<bool>("IsCancelled")
                         .HasColumnType("bit");

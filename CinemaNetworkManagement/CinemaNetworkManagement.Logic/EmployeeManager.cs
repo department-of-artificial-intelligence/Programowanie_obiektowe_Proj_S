@@ -32,11 +32,7 @@ public class EmployeeManager : IEmployeeManager
         if (string.IsNullOrWhiteSpace(employee.FirstName) || string.IsNullOrWhiteSpace(employee.LastName))
             return null;
 
-        int lastId = _db.Employees.Max(item => (int?)item.Id) ?? 0;
-        if (lastId == int.MaxValue)
-            return null;
-
-        Employee newEmployee = new Employee(lastId + 1, employee.FirstName, employee.LastName);
+        Employee newEmployee = new Employee(employee.FirstName, employee.LastName);
         if (!PrepareEmployment(newEmployee, employment))
             return null;
 
@@ -65,17 +61,13 @@ public class EmployeeManager : IEmployeeManager
 
     private bool PrepareEmployment(Employee employee, EmploymentDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.Position) || dto.Salary <= 0 || employee.IsEmployed)
+        if (string.IsNullOrWhiteSpace(dto.Position) || !AmountLimits.IsValidSalary(dto.Salary) || employee.IsEmployed)
             return false;
 
         Cinema? cinema = _db.Cinemas.Find(dto.CinemaId);
         if (cinema == null || !cinema.IsActive)
             return false;
 
-        int lastId = _db.Employments.Max(item => (int?)item.Id) ?? 0;
-        if (lastId == int.MaxValue)
-            return false;
-
-        return employee.AddEmployment(new Employment(lastId + 1, employee, cinema, dto.Position, dto.Salary, dto.StartDate));
+        return employee.AddEmployment(new Employment(employee, cinema, dto.Position, dto.Salary, dto.StartDate));
     }
 }

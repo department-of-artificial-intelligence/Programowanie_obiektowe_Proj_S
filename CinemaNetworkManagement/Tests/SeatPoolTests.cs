@@ -102,7 +102,7 @@ public class SeatPoolTests
     {
         using CinemaDbContext db = CreateDatabase();
         TicketManager manager = new TicketManager(db);
-        CinemaNetwork network = new CinemaNetwork(db);
+        ICinemaNetwork network = new CinemaNetwork(db);
         Assert.NotNull(manager.SellTicket(1, 1, 1, 1, 1));
 
         Assert.Equal(CinemaDeactivationResult.Removed, network.DeactivateCinema(1));
@@ -119,13 +119,13 @@ public class SeatPoolTests
         var options = new DbContextOptionsBuilder<CinemaDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
         CinemaDbContext db = new CinemaDbContext(options);
-        Cinema first = new Cinema(1, "Centrum", "Czestochowa", "Kinowa 1");
-        Cinema second = new Cinema(2, "Polnoc", "Czestochowa", "Kinowa 2");
-        first.AddRoom(new ScreeningRoom(1, "Sala 1", first, 2, 2));
-        first.AddRoom(new ScreeningRoom(2, "Sala 2", first, 2, 2));
-        second.AddRoom(new ScreeningRoom(3, "Sala 1", second, 2, 2));
+        Cinema first = new Cinema("Centrum", "Czestochowa", "Kinowa 1");
+        Cinema second = new Cinema("Polnoc", "Czestochowa", "Kinowa 2");
+        first.AddRoom(new ScreeningRoom("Sala 1", first, 2, 2));
+        first.AddRoom(new ScreeningRoom("Sala 2", first, 2, 2));
+        second.AddRoom(new ScreeningRoom("Sala 1", second, 2, 2));
         db.Cinemas.AddRange(first, second);
-        db.Movies.AddRange(new Movie(1, "Film", 250m), new Movie(2, "Drugi film", 250m));
+        db.Movies.AddRange(new Movie("Film", 250m), new Movie("Drugi film", 250m));
         db.SaveChanges();
         return db;
     }

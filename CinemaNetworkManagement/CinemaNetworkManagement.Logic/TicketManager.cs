@@ -3,6 +3,7 @@ using CinemaNetworkManagement.Dal;
 using CinemaNetworkManagement.DTO.DTOs;
 using CinemaNetworkManagement.DTO.Results;
 using CinemaNetworkManagement.Model;
+using CinemaNetworkManagement.Utils;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaNetworkManagement.Logic;
@@ -22,14 +23,10 @@ public class TicketManager : ITicketManager
 
     public MovieResult? BuyLicense(BuyLicenseDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.Title) || dto.LicenseCost < 0m)
+        if (string.IsNullOrWhiteSpace(dto.Title) || !AmountLimits.IsValidLicenseCost(dto.LicenseCost))
             return null;
 
-        int lastId = _db.Movies.Max(movie => (int?)movie.Id) ?? 0;
-        if (lastId == int.MaxValue)
-            return null;
-
-        Movie movie = new Movie(lastId + 1, dto.Title, dto.LicenseCost);
+        Movie movie = new Movie(dto.Title, dto.LicenseCost);
         _db.Movies.Add(movie);
         _db.SaveChanges();
         return new MovieResult(movie.Id, movie.Title);
@@ -69,7 +66,7 @@ public class TicketManager : ITicketManager
             return null;
 
         Movie? movie = _db.Movies.Find(movieId);
-        return movie == null ? null : new SeatPool(0, movie, room);
+        return movie == null ? null : new SeatPool(movie, room);
     }
 
     public List<MovieSalesResult> GetMovieSales(int cinemaId)
@@ -95,29 +92,13 @@ public class TicketManager : ITicketManager
         if (pool == null)
             return null;
 
-        bool newPool = pool.Id == 0;
-        if (newPool)
-        {
-            int lastPoolId = _db.SeatPools.Max(item => (int?)item.Id) ?? 0;
-            if (lastPoolId == int.MaxValue)
-                return null;
-
-            pool = new SeatPool(lastPoolId + 1, pool.Movie, pool.Room);
-        }
-
-        int lastTicketId = _db.Tickets.Max(ticket => (int?)ticket.Id) ?? 0;
-        if (lastTicketId == int.MaxValue)
-            return null;
-
         Ticket ticket = isReduced
-            ? new ReducedTicket(lastTicketId + 1, pool, row, seatNumber)
-            : new RegularTicket(lastTicketId + 1, pool, row, seatNumber);
+            ? new ReducedTicket(pool, row, seatNumber)
+            : new RegularTicket(pool, row, seatNumber);
         if (!pool.SellTicket(ticket))
             return null;
 
-        if (newPool)
-            _db.SeatPools.Add(pool);
-
+        _db.Tickets.Add(ticket);
         _db.SaveChanges();
         return new TicketResult(ticket.Id, ticket.Row, ticket.SeatNumber, ticket.Price);
     }

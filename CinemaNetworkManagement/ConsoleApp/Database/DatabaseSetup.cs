@@ -25,7 +25,7 @@ internal static class DatabaseSetup
                 services.AddDbContext<CinemaDbContext>(options => options
                     .UseSqlServer(connection)
                     .UseSeeding((context, _) => Seed((CinemaDbContext)context)));
-                services.AddScoped<CinemaNetwork>();
+                services.AddScoped<ICinemaNetwork, CinemaNetwork>();
                 services.AddScoped<IEmployeeManager, EmployeeManager>();
                 services.AddScoped<ITicketManager, TicketManager>();
                 services.AddScoped<ConsoleMenu>();
@@ -38,18 +38,18 @@ internal static class DatabaseSetup
             return;
 
         DateTime today = DateTime.Today;
-        Movie movie = new Movie(1, "Przykladowy film", 1000m);
+        Movie movie = new Movie("Przykladowy film", 1000m);
 
-        Cinema first = new Cinema(1, "Kino Namietnosci", "Czestochowa", "Kinowa 10, 42-200");
-        ScreeningRoom firstRoom = new ScreeningRoom(1, "Sala 1", first, 3, 5);
+        Cinema first = new Cinema("Kino Namietnosci", "Czestochowa", "Kinowa 10, 42-200");
+        ScreeningRoom firstRoom = new ScreeningRoom("Sala 1", first, 3, 5);
         first.AddRoom(firstRoom);
 
-        Cinema second = new Cinema(2, "Kino Chwila Zapomnienia", "Czestochowa", "Aleja Armii Krajowej 5");
-        ScreeningRoom secondRoom = new ScreeningRoom(2, "Sala 1", second, 2, 4);
+        Cinema second = new Cinema("Kino Chwila Zapomnienia", "Czestochowa", "Aleja Armii Krajowej 5");
+        ScreeningRoom secondRoom = new ScreeningRoom("Sala 1", second, 2, 4);
         second.AddRoom(secondRoom);
 
-        Employee employee = new Employee(1, "Jan", "Pijany");
-        employee.AddEmployment(new Employment(1, employee, first, "Kasjer", 5000m, today));
+        Employee employee = new Employee("Jan", "Pijany");
+        employee.AddEmployment(new Employment(employee, first, "Kasjer", 5000m, today));
 
         db.Cinemas.AddRange(first, second);
         db.Movies.Add(movie);

@@ -12,7 +12,7 @@ public enum CinemaDeactivationResult
     CinemaUnavailable
 }
 
-public class CinemaNetwork
+public class CinemaNetwork : ICinemaNetwork
 {
     private readonly CinemaDbContext _db;
 
@@ -38,11 +38,7 @@ public class CinemaNetwork
             string.IsNullOrWhiteSpace(dto.AddressLine))
             return null;
 
-        int lastId = _db.Cinemas.Max(cinema => (int?)cinema.Id) ?? 0;
-        if (lastId == int.MaxValue)
-            return null;
-
-        Cinema cinema = new Cinema(lastId + 1, dto.Name, dto.City, dto.AddressLine);
+        Cinema cinema = new Cinema(dto.Name, dto.City, dto.AddressLine);
         _db.Cinemas.Add(cinema);
         return _db.SaveChanges() > 0 ? cinema.Id : null;
     }
@@ -54,11 +50,7 @@ public class CinemaNetwork
             rows <= 0 || seatsPerRow <= 0 || (long)rows * seatsPerRow > int.MaxValue)
             return null;
 
-        int lastId = _db.ScreeningRooms.Max(room => (int?)room.Id) ?? 0;
-        if (lastId == int.MaxValue)
-            return null;
-
-        ScreeningRoom room = new ScreeningRoom(lastId + 1, name, cinema, rows, seatsPerRow);
+        ScreeningRoom room = new ScreeningRoom(name, cinema, rows, seatsPerRow);
         return cinema.AddRoom(room) && _db.SaveChanges() > 0 ? room.Id : null;
     }
 

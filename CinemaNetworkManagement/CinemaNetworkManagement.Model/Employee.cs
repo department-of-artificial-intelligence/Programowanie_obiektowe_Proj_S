@@ -8,14 +8,13 @@ public class Employee : Person
     public List<Employment> EmploymentHistory => new List<Employment>(_employmentHistory);
     public bool IsEmployed => GetActiveEmployment() != null;
 
-    public Employee(int id, string firstName, string lastName) : base(id, firstName, lastName)
+    public Employee(string firstName, string lastName) : base(firstName, lastName)
     {
     }
 
     public bool AddEmployment(Employment employment)
     {
-        if (employment.Employee != this || IsEmployed ||
-            _employmentHistory.Exists(previous => previous.Id == employment.Id))
+        if (employment.Employee != this || IsEmployed || _employmentHistory.Contains(employment))
             return false;
 
         _employmentHistory.Add(employment);

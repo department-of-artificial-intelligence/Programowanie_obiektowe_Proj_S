@@ -11,9 +11,8 @@ public class Cinema
     public bool IsActive { get; private set; }
     public List<ScreeningRoom> Rooms => new List<ScreeningRoom>(_rooms);
 
-    public Cinema(int id, string name, string city, string addressLine)
+    public Cinema(string name, string city, string addressLine)
     {
-        Id = id;
         Name = name;
         City = city;
         AddressLine = addressLine;
@@ -22,7 +21,7 @@ public class Cinema
 
     public bool AddRoom(ScreeningRoom room)
     {
-        if (!IsActive || room.Cinema != this || _rooms.Exists(existing => existing.Id == room.Id))
+        if (!IsActive || room.Cinema != this || _rooms.Contains(room))
             return false;
 
         _rooms.Add(room);

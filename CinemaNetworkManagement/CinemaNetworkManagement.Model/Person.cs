@@ -6,9 +6,8 @@ public abstract class Person
     public string FirstName { get; set; }
     public string LastName { get; set; }
 
-    protected Person(int id, string firstName, string lastName)
+    protected Person(string firstName, string lastName)
     {
-        Id = id;
         FirstName = firstName;
         LastName = lastName;
     }

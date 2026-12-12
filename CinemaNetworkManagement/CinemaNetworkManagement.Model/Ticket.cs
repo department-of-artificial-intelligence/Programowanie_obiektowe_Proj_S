@@ -14,9 +14,8 @@ public abstract class Ticket
 
     protected Ticket() { }
 
-    protected Ticket(int id, SeatPool seatPool, int row, int seatNumber)
+    protected Ticket(SeatPool seatPool, int row, int seatNumber)
     {
-        Id = id;
         SeatPoolId = seatPool.Id;
         SeatPool = seatPool;
         Row = row;

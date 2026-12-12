@@ -1,16 +1,17 @@
 using CinemaNetworkManagement.DTO.DTOs;
 using CinemaNetworkManagement.DTO.Results;
 using CinemaNetworkManagement.Logic;
+using CinemaNetworkManagement.Utils;
 
 namespace CinemaNetworkManagement.ConsoleApp;
 
 internal class ConsoleMenu
 {
-    private readonly CinemaNetwork _network;
+    private readonly ICinemaNetwork _network;
     private readonly IEmployeeManager _employees;
     private readonly ITicketManager _tickets;
 
-    public ConsoleMenu(CinemaNetwork network, IEmployeeManager employees, ITicketManager tickets)
+    public ConsoleMenu(ICinemaNetwork network, IEmployeeManager employees, ITicketManager tickets)
     {
         _network = network;
         _employees = employees;
@@ -23,8 +24,7 @@ internal class ConsoleMenu
         {
             List<CinemaResult> activeCinemas = _network.GetCinemas().FindAll(cinema => cinema.IsActive);
             Console.WriteLine("\n0. Zakoncz\n-1. Dodaj kino");
-            foreach (CinemaResult cinema in activeCinemas)
-                Console.WriteLine($"ID kina: {cinema.Id} | {cinema.Name}");
+            activeCinemas.Display(cinema => $"ID kina: {cinema.Id} | {cinema.Name}");
             int? cinemaId = ReadChoice("Wybierz kino po ID lub wpisz numer polecenia",
                 [.. activeCinemas.Select(cinema => cinema.Id), 0, -1]);
             if (cinemaId is null or 0)
@@ -137,8 +137,7 @@ internal class ConsoleMenu
     {
         if (employees.Count == 0)
             Console.WriteLine("Brak pracownikow na tej liscie.");
-        foreach (EmployeeResult employee in employees)
-            Console.WriteLine($"{employee.Description} | {employee.Position ?? "bez aktywnej umowy"}");
+        employees.Display(employee => $"{employee.Description} | {employee.Position ?? "bez aktywnej umowy"}");
     }
 
     private void Hire(int cinemaId)
@@ -166,9 +165,10 @@ internal class ConsoleMenu
         }
 
         string? position = ReadText("Stanowisko");
-        if (string.IsNullOrWhiteSpace(position) || !decimal.TryParse(ReadText("Pensja"), out decimal salary) || salary <= 0m)
+        if (string.IsNullOrWhiteSpace(position) || !decimal.TryParse(ReadText("Pensja"), out decimal salary) ||
+            !AmountLimits.IsValidSalary(salary))
         {
-            Console.WriteLine("Podaj stanowisko i dodatnia pensje.");
+            Console.WriteLine("Podaj stanowisko i dodatnia pensje (do 16 cyfr przed przecinkiem).");
             return;
         }
 
@@ -196,9 +196,9 @@ internal class ConsoleMenu
     {
         string? title = ReadText("Tytul");
         if (string.IsNullOrWhiteSpace(title) ||
-            !decimal.TryParse(ReadText("Koszt licencji"), out decimal cost))
+            !decimal.TryParse(ReadText("Koszt licencji"), out decimal cost) || !AmountLimits.IsValidLicenseCost(cost))
         {
-            Console.WriteLine("Podaj tytul filmu i koszt licencji.");
+            Console.WriteLine("Podaj tytul filmu i nieujemny koszt licencji (do 16 cyfr przed przecinkiem).");
             return;
         }
 
@@ -217,16 +217,14 @@ internal class ConsoleMenu
             return;
         }
 
-        foreach (MovieResult film in films)
-            Console.WriteLine($"ID filmu: {film.Id} | {film.Title}");
+        films.Display(film => $"ID filmu: {film.Id} | {film.Title}");
         int? filmId = films.Count == 1
             ? films[0].Id
             : ReadChoice("Wybierz film po ID (0 = wroc)", [.. films.Select(film => film.Id), 0]);
         if (filmId is null or 0)
             return;
 
-        foreach (RoomResult room in rooms)
-            Console.WriteLine($"ID sali: {room.Id} | {room.Name}");
+        rooms.Display(room => $"ID sali: {room.Id} | {room.Name}");
         int? roomId = rooms.Count == 1
             ? rooms[0].Id
             : ReadChoice("Wybierz sale po ID (0 = wroc)", [.. rooms.Select(room => room.Id), 0]);
