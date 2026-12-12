@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using CinemaNetworkManagement.Dal;
-using CinemaNetworkManagement.DTO;
+using CinemaNetworkManagement.DTO.DTOs;
+using CinemaNetworkManagement.DTO.Results;
 using CinemaNetworkManagement.Model;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,11 +16,11 @@ public class TicketManager : ITicketManager
         _db = db;
     }
 
-    public List<MovieResultDto> GetMovies() => _db.Movies.OrderBy(movie => movie.Id)
-        .Select(movie => new MovieResultDto(movie.Id, movie.Title))
+    public List<MovieResult> GetMovies() => _db.Movies.OrderBy(movie => movie.Id)
+        .Select(movie => new MovieResult(movie.Id, movie.Title))
         .ToList();
 
-    public MovieResultDto? BuyLicense(BuyLicenseDto dto)
+    public MovieResult? BuyLicense(BuyLicenseDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Title) || dto.LicenseCost < 0m)
             return null;
@@ -31,10 +32,26 @@ public class TicketManager : ITicketManager
         Movie movie = new Movie(lastId + 1, dto.Title, dto.LicenseCost);
         _db.Movies.Add(movie);
         _db.SaveChanges();
-        return new MovieResultDto(movie.Id, movie.Title);
+        return new MovieResult(movie.Id, movie.Title);
     }
 
-    public SeatPool? GetSeatPool(int cinemaId, int roomId, int movieId)
+    public SeatPoolResult? GetSeatPool(int cinemaId, int roomId, int movieId)
+    {
+        SeatPool? pool = LoadSeatPool(cinemaId, roomId, movieId);
+        if (pool == null)
+            return null;
+
+        return new SeatPoolResult(pool.Movie.Title, pool.Room.Name, pool.GetAvailableSeatCount(),
+            pool.GetAvailableRows(), RegularTicket.Fare, ReducedTicket.Fare);
+    }
+
+    public List<int> GetAvailableSeatsInRow(int cinemaId, int roomId, int movieId, int row)
+    {
+        SeatPool? pool = LoadSeatPool(cinemaId, roomId, movieId);
+        return pool?.GetAvailableSeatsInRow(row) ?? [];
+    }
+
+    private SeatPool? LoadSeatPool(int cinemaId, int roomId, int movieId)
     {
         SeatPool? pool = _db.SeatPools
             .Include(item => item.Room).ThenInclude(room => room.Cinema)
@@ -55,7 +72,7 @@ public class TicketManager : ITicketManager
         return movie == null ? null : new SeatPool(0, movie, room);
     }
 
-    public List<MovieSalesDto> GetMovieSales(int cinemaId)
+    public List<MovieSalesResult> GetMovieSales(int cinemaId)
     {
         Expression<Func<Ticket, bool>> salesFilter = ticket =>
             ticket.SeatPool.Room.CinemaId == cinemaId &&
@@ -67,14 +84,14 @@ public class TicketManager : ITicketManager
             .ToList()
             .GroupBy(ticket => new { ticket.SeatPool.Movie.Id, ticket.SeatPool.Movie.Title })
             .OrderBy(group => group.Key.Title).ThenBy(group => group.Key.Id)
-            .Select(group => new MovieSalesDto(group.Key.Id, group.Key.Title, group.Count(),
+            .Select(group => new MovieSalesResult(group.Key.Id, group.Key.Title, group.Count(),
                 group.Sum(ticket => ticket.Price)))
             .ToList();
     }
 
-    public Ticket? SellTicket(int cinemaId, int roomId, int movieId, int row, int seatNumber, bool isReduced = false)
+    public TicketResult? SellTicket(int cinemaId, int roomId, int movieId, int row, int seatNumber, bool isReduced = false)
     {
-        SeatPool? pool = GetSeatPool(cinemaId, roomId, movieId);
+        SeatPool? pool = LoadSeatPool(cinemaId, roomId, movieId);
         if (pool == null)
             return null;
 
@@ -102,7 +119,7 @@ public class TicketManager : ITicketManager
             _db.SeatPools.Add(pool);
 
         _db.SaveChanges();
-        return ticket;
+        return new TicketResult(ticket.Id, ticket.Row, ticket.SeatNumber, ticket.Price);
     }
 }
 

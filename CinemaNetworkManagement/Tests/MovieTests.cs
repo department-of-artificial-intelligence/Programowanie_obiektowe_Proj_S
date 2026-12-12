@@ -1,5 +1,6 @@
 using CinemaNetworkManagement.Dal;
-using CinemaNetworkManagement.DTO;
+using CinemaNetworkManagement.DTO.DTOs;
+using CinemaNetworkManagement.DTO.Results;
 using CinemaNetworkManagement.Logic;
 using CinemaNetworkManagement.Model;
 using Microsoft.EntityFrameworkCore;
@@ -32,10 +33,10 @@ public class MovieTests
         db.Movies.Add(new Movie(3, "Pierwszy film", 100m));
         db.SaveChanges();
 
-        MovieResultDto? result = tickets.BuyLicense(new BuyLicenseDto("Nowy film", 250m));
+        MovieResult? result = tickets.BuyLicense(new BuyLicenseDto("Nowy film", 250m));
         db.ChangeTracker.Clear();
 
-        Assert.Equal(new MovieResultDto(4, "Nowy film"), result);
+        Assert.Equal(new MovieResult(4, "Nowy film"), result);
         Movie saved = Assert.Single(db.Movies.Where(movie => movie.Id == 4));
         Assert.Equal(250m, saved.LicenseCost);
         Assert.Contains(result!, tickets.GetMovies());

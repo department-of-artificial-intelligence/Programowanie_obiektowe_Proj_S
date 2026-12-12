@@ -1,4 +1,6 @@
 using CinemaNetworkManagement.Dal;
+using CinemaNetworkManagement.DTO.DTOs;
+using CinemaNetworkManagement.DTO.Results;
 using CinemaNetworkManagement.Model;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,51 +15,67 @@ public class EmployeeManager : IEmployeeManager
         _db = db;
     }
 
-    public List<Employee> GetEmployees() => _db.Employees
-        .Include(employee => employee.EmploymentHistory).ThenInclude(employment => employment.Cinema)
-        .OrderBy(employee => employee.Id).ToList();
+    public List<EmployeeResult> GetEmployees() => _db.Employees
+        .AsNoTracking()
+        .Include(employee => employee.EmploymentHistory)
+        .OrderBy(employee => employee.Id)
+        .AsEnumerable()
+        .Select(employee =>
+        {
+            Employment? active = employee.GetActiveEmployment();
+            return new EmployeeResult(employee.Id, employee.ToString(), active?.CinemaId, active?.Position);
+        })
+        .ToList();
 
-    public bool HireNewEmployee(int employmentId, Employee employee, int cinemaId, string position,
-        decimal salary, DateTime startDate)
+    public int? HireNewEmployee(NewEmployeeDto employee, EmploymentDto employment)
     {
-        if (!IsValidEmployee(employee) || _db.Employees.Find(employee.Id) != null ||
-            !PrepareEmployment(employmentId, employee, cinemaId, position, salary, startDate))
-            return false;
+        if (string.IsNullOrWhiteSpace(employee.FirstName) || string.IsNullOrWhiteSpace(employee.LastName))
+            return null;
 
-        _db.Employees.Add(employee);
-        return _db.SaveChanges() > 0;
+        int lastId = _db.Employees.Max(item => (int?)item.Id) ?? 0;
+        if (lastId == int.MaxValue)
+            return null;
+
+        Employee newEmployee = new Employee(lastId + 1, employee.FirstName, employee.LastName);
+        if (!PrepareEmployment(newEmployee, employment))
+            return null;
+
+        _db.Employees.Add(newEmployee);
+        return _db.SaveChanges() > 0 ? newEmployee.Id : null;
     }
 
-    public bool HireEmployee(int employmentId, int employeeId, int cinemaId, string position,
-        decimal salary, DateTime startDate)
+    public int? HireEmployee(int employeeId, EmploymentDto employment)
     {
-        Employee? employee = GetEmployees().Find(item => item.Id == employeeId);
-        return employee != null &&
-            PrepareEmployment(employmentId, employee, cinemaId, position, salary, startDate) &&
-            _db.SaveChanges() > 0;
+        Employee? employee = FindEmployee(employeeId);
+        if (employee == null || !PrepareEmployment(employee, employment))
+            return null;
+
+        return _db.SaveChanges() > 0 ? employee.Id : null;
     }
 
     public bool FireEmployee(int employeeId, DateTime endDate)
     {
-        Employee? employee = GetEmployees().Find(item => item.Id == employeeId);
+        Employee? employee = FindEmployee(employeeId);
         return employee != null && employee.EndCurrentEmployment(endDate) && _db.SaveChanges() > 0;
     }
 
-    private bool PrepareEmployment(int employmentId, Employee employee, int cinemaId,
-        string position, decimal salary, DateTime startDate)
+    private Employee? FindEmployee(int employeeId) => _db.Employees
+        .Include(employee => employee.EmploymentHistory)
+        .SingleOrDefault(employee => employee.Id == employeeId);
+
+    private bool PrepareEmployment(Employee employee, EmploymentDto dto)
     {
-        if (employmentId <= 0 || string.IsNullOrWhiteSpace(position) || salary <= 0 || employee.IsEmployed ||
-            _db.Employments.Find(employmentId) != null)
+        if (string.IsNullOrWhiteSpace(dto.Position) || dto.Salary <= 0 || employee.IsEmployed)
             return false;
 
-        Cinema? cinema = _db.Cinemas.Find(cinemaId);
+        Cinema? cinema = _db.Cinemas.Find(dto.CinemaId);
         if (cinema == null || !cinema.IsActive)
             return false;
 
-        return employee.AddEmployment(new Employment(employmentId, employee, cinema, position, salary, startDate));
-    }
+        int lastId = _db.Employments.Max(item => (int?)item.Id) ?? 0;
+        if (lastId == int.MaxValue)
+            return false;
 
-    private static bool IsValidEmployee(Employee employee) =>
-        employee.Id > 0 && !string.IsNullOrWhiteSpace(employee.FirstName) &&
-        !string.IsNullOrWhiteSpace(employee.LastName);
+        return employee.AddEmployment(new Employment(lastId + 1, employee, cinema, dto.Position, dto.Salary, dto.StartDate));
+    }
 }

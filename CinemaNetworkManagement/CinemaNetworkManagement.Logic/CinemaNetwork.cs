@@ -1,6 +1,7 @@
 using CinemaNetworkManagement.Dal;
+using CinemaNetworkManagement.DTO.DTOs;
+using CinemaNetworkManagement.DTO.Results;
 using CinemaNetworkManagement.Model;
-using Microsoft.EntityFrameworkCore;
 
 namespace CinemaNetworkManagement.Logic;
 
@@ -20,17 +21,30 @@ public class CinemaNetwork
         _db = db;
     }
 
-    public List<Cinema> GetCinemas() => _db.Cinemas
-        .Include(cinema => cinema.Rooms)
-        .OrderBy(cinema => cinema.Id).ToList();
+    public List<CinemaResult> GetCinemas() => _db.Cinemas
+        .OrderBy(cinema => cinema.Id)
+        .Select(cinema => new CinemaResult(cinema.Id, cinema.Name, cinema.City, cinema.AddressLine, cinema.IsActive))
+        .ToList();
 
-    public bool AddCinema(Cinema cinema)
+    public List<RoomResult> GetRooms(int cinemaId) => _db.ScreeningRooms
+        .Where(room => room.CinemaId == cinemaId && room.Cinema.IsActive)
+        .OrderBy(room => room.Id)
+        .Select(room => new RoomResult(room.Id, room.Name))
+        .ToList();
+
+    public int? AddCinema(AddCinemaDto dto)
     {
-        if (cinema.Id <= 0 || string.IsNullOrWhiteSpace(cinema.Name) || _db.Cinemas.Find(cinema.Id) != null)
-            return false;
+        if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.City) ||
+            string.IsNullOrWhiteSpace(dto.AddressLine))
+            return null;
 
+        int lastId = _db.Cinemas.Max(cinema => (int?)cinema.Id) ?? 0;
+        if (lastId == int.MaxValue)
+            return null;
+
+        Cinema cinema = new Cinema(lastId + 1, dto.Name, dto.City, dto.AddressLine);
         _db.Cinemas.Add(cinema);
-        return _db.SaveChanges() > 0;
+        return _db.SaveChanges() > 0 ? cinema.Id : null;
     }
 
     public int? AddRoom(int cinemaId, string name, int rows, int seatsPerRow)

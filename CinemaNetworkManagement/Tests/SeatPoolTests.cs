@@ -1,5 +1,5 @@
 using CinemaNetworkManagement.Dal;
-using CinemaNetworkManagement.DTO;
+using CinemaNetworkManagement.DTO.Results;
 using CinemaNetworkManagement.Logic;
 using CinemaNetworkManagement.Model;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,7 @@ public class SeatPoolTests
         using CinemaDbContext db = CreateDatabase();
         ITicketManager manager = new TicketManager(db);
 
-        Assert.NotNull(manager.SellTicket(1, 1, 1, 1, 1, isReduced: true));
+        Assert.Equal(new TicketResult(1, 1, 1, 25m), manager.SellTicket(1, 1, 1, 1, 1, isReduced: true));
         Assert.Null(manager.SellTicket(1, 1, 1, 1, 1));
         Assert.NotNull(manager.SellTicket(1, 1, 1, 1, 2));
         db.ChangeTracker.Clear();
@@ -27,7 +27,7 @@ public class SeatPoolTests
         Assert.Equal(25m, tickets[0].Price);
         Assert.Equal(40m, tickets[1].Price);
         Assert.Null(manager.SellTicket(1, 1, 1, 1, 2, isReduced: true));
-        Assert.Equal(new MovieSalesDto(1, "Film", 2, 65m), Assert.Single(manager.GetMovieSales(1)));
+        Assert.Equal(new MovieSalesResult(1, "Film", 2, 65m), Assert.Single(manager.GetMovieSales(1)));
     }
 
     [Fact]
@@ -36,14 +36,18 @@ public class SeatPoolTests
         using CinemaDbContext db = CreateDatabase();
         TicketManager manager = new TicketManager(db);
 
-        SeatPool? preview = manager.GetSeatPool(1, 1, 1);
+        SeatPoolResult? preview = manager.GetSeatPool(1, 1, 1);
         Assert.NotNull(preview);
-        Assert.Equal(4, preview.GetAvailableSeatCount());
+        Assert.Equal(4, preview.AvailableSeatCount);
+        Assert.Equal("Film", preview.MovieTitle);
+        Assert.Equal("Sala 1", preview.RoomName);
+        Assert.Equal(40m, preview.RegularPrice);
+        Assert.Equal(25m, preview.ReducedPrice);
         Assert.Empty(db.SeatPools);
         Assert.Null(manager.SellTicket(2, 1, 1, 1, 1));
         Assert.Null(manager.SellTicket(1, 1, 1, 1, 3));
         Assert.Empty(db.SeatPools);
-        Ticket? ticket = manager.SellTicket(1, 1, 1, 1, 1);
+        TicketResult? ticket = manager.SellTicket(1, 1, 1, 1, 1);
         Assert.NotNull(ticket);
         Assert.Equal(40m, ticket.Price);
         db.ChangeTracker.Clear();
@@ -62,15 +66,17 @@ public class SeatPoolTests
         Assert.NotNull(manager.SellTicket(1, 1, 1, 1, 1));
         Assert.NotNull(manager.SellTicket(1, 1, 1, 1, 2));
         Assert.NotNull(manager.SellTicket(1, 1, 1, 2, 1));
-        SeatPool? pool = manager.GetSeatPool(1, 1, 1);
+        SeatPoolResult? pool = manager.GetSeatPool(1, 1, 1);
         Assert.NotNull(pool);
 
-        Assert.Equal(new[] { 2 }, pool.GetAvailableRows());
-        Assert.Equal(new[] { 2 }, pool.GetAvailableSeatsInRow(2));
-        Assert.Empty(pool.GetAvailableSeatsInRow(3));
-        Assert.True(pool.CancelTicket(1));
-        Assert.Equal(new[] { 1, 2 }, pool.GetAvailableRows());
-        Assert.Equal(new[] { 1 }, pool.GetAvailableSeatsInRow(1));
+        Assert.Equal(new[] { 2 }, pool.AvailableRows);
+        Assert.Equal(new[] { 2 }, manager.GetAvailableSeatsInRow(1, 1, 1, 2));
+        Assert.Empty(manager.GetAvailableSeatsInRow(1, 1, 1, 3));
+        Assert.True(db.SeatPools.Include(item => item.Tickets).Single().CancelTicket(1));
+        db.SaveChanges();
+        db.ChangeTracker.Clear();
+        Assert.Equal(new[] { 1, 2 }, manager.GetSeatPool(1, 1, 1)!.AvailableRows);
+        Assert.Equal(new[] { 1 }, manager.GetAvailableSeatsInRow(1, 1, 1, 1));
     }
 
     [Fact]
@@ -79,15 +85,16 @@ public class SeatPoolTests
         using CinemaDbContext db = CreateDatabase();
         TicketManager manager = new TicketManager(db);
         Assert.NotNull(manager.SellTicket(1, 1, 1, 1, 1));
-        Ticket? cancelled = manager.SellTicket(1, 1, 1, 1, 2);
+        TicketResult? cancelled = manager.SellTicket(1, 1, 1, 1, 2);
         Assert.NotNull(cancelled);
-        Assert.True(cancelled.SeatPool.CancelTicket(cancelled.Id));
+        Assert.True(db.SeatPools.Include(item => item.Tickets).Single().CancelTicket(cancelled.Id));
+        db.SaveChanges();
         Assert.NotNull(manager.SellTicket(1, 2, 1, 1, 1));
         Assert.NotNull(manager.SellTicket(2, 3, 1, 1, 1));
         db.ChangeTracker.Clear();
 
-        MovieSalesDto sale = Assert.Single(manager.GetMovieSales(1));
-        Assert.Equal(new MovieSalesDto(1, "Film", 2, 80m), sale);
+        MovieSalesResult sale = Assert.Single(manager.GetMovieSales(1));
+        Assert.Equal(new MovieSalesResult(1, "Film", 2, 80m), sale);
     }
 
     [Fact]

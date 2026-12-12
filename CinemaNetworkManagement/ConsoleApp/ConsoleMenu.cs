@@ -1,6 +1,6 @@
-using CinemaNetworkManagement.DTO;
+using CinemaNetworkManagement.DTO.DTOs;
+using CinemaNetworkManagement.DTO.Results;
 using CinemaNetworkManagement.Logic;
-using CinemaNetworkManagement.Model;
 
 namespace CinemaNetworkManagement.ConsoleApp;
 
@@ -21,10 +21,9 @@ internal class ConsoleMenu
     {
         while (true)
         {
-            List<Cinema> cinemas = _network.GetCinemas();
-            List<Cinema> activeCinemas = cinemas.FindAll(cinema => cinema.IsActive);
+            List<CinemaResult> activeCinemas = _network.GetCinemas().FindAll(cinema => cinema.IsActive);
             Console.WriteLine("\n0. Zakoncz\n-1. Dodaj kino");
-            foreach (Cinema cinema in activeCinemas)
+            foreach (CinemaResult cinema in activeCinemas)
                 Console.WriteLine($"ID kina: {cinema.Id} | {cinema.Name}");
             int? cinemaId = ReadChoice("Wybierz kino po ID lub wpisz numer polecenia",
                 [.. activeCinemas.Select(cinema => cinema.Id), 0, -1]);
@@ -32,16 +31,16 @@ internal class ConsoleMenu
                 return;
             if (cinemaId == -1)
             {
-                AddCinema(cinemas);
+                AddCinema();
                 continue;
             }
 
-            Cinema selectedCinema = activeCinemas.First(cinema => cinema.Id == cinemaId);
+            CinemaResult selectedCinema = activeCinemas.First(cinema => cinema.Id == cinemaId);
             RunCinemaMenu(selectedCinema);
         }
     }
 
-    private void RunCinemaMenu(Cinema cinema)
+    private void RunCinemaMenu(CinemaResult cinema)
     {
         while (true)
         {
@@ -65,20 +64,20 @@ internal class ConsoleMenu
                 case null:
                 case 0:
                     return;
-                case 3:
-                    AddRoom(cinema);
-                    break;
                 case 1:
                     BuyLicense();
                     break;
                 case 2:
-                    RunTicketPurchase(cinema);
+                    RunTicketPurchase(cinema.Id);
+                    break;
+                case 3:
+                    AddRoom(cinema.Id);
                     break;
                 case 4:
-                    Hire(cinema);
+                    Hire(cinema.Id);
                     break;
                 case 5:
-                    Fire(cinema);
+                    Fire(cinema.Id);
                     break;
                 case 6:
                     if (RemoveCinema(cinema.Id))
@@ -88,7 +87,7 @@ internal class ConsoleMenu
         }
     }
 
-    private void AddCinema(List<Cinema> cinemas)
+    private void AddCinema()
     {
         string? name = ReadText("Nazwa kina");
         string? city = ReadText("Miasto");
@@ -99,12 +98,11 @@ internal class ConsoleMenu
             return;
         }
 
-        int id = cinemas.Select(cinema => cinema.Id).DefaultIfEmpty().Max() + 1;
-        bool added = _network.AddCinema(new Cinema(id, name, city, address));
-        Console.WriteLine(added ? $"Dodano kino. ID kina: {id}." : "Nie udalo sie dodac kina.");
+        int? id = _network.AddCinema(new AddCinemaDto(name, city, address));
+        Console.WriteLine(id.HasValue ? $"Dodano kino. ID kina: {id}." : "Nie udalo sie dodac kina.");
     }
 
-    private void AddRoom(Cinema cinema)
+    private void AddRoom(int cinemaId)
     {
         string? name = ReadText("Nazwa sali");
         if (string.IsNullOrWhiteSpace(name) ||
@@ -115,14 +113,14 @@ internal class ConsoleMenu
             return;
         }
 
-        int? id = _network.AddRoom(cinema.Id, name, rows, seatsPerRow);
+        int? id = _network.AddRoom(cinemaId, name, rows, seatsPerRow);
         Console.WriteLine(id.HasValue ? $"Dodano sale. ID sali: {id}." : "Nie udalo sie dodac sali.");
     }
 
-    private void Fire(Cinema cinema)
+    private void Fire(int cinemaId)
     {
-        List<Employee> cinemaEmployees = _employees.GetEmployees()
-            .FindAll(employee => employee.GetActiveEmployment()?.Cinema.Id == cinema.Id);
+        List<EmployeeResult> cinemaEmployees = _employees.GetEmployees()
+            .FindAll(employee => employee.CinemaId == cinemaId);
         ShowEmployees(cinemaEmployees);
         if (cinemaEmployees.Count == 0)
             return;
@@ -135,25 +133,25 @@ internal class ConsoleMenu
                 : "Nie udalo sie zakonczyc umowy z dzisiejsza data.");
     }
 
-    private static void ShowEmployees(List<Employee> employees)
+    private static void ShowEmployees(List<EmployeeResult> employees)
     {
         if (employees.Count == 0)
             Console.WriteLine("Brak pracownikow na tej liscie.");
-        foreach (Employee employee in employees)
-            Console.WriteLine($"{employee} | {employee.GetActiveEmployment()?.Position ?? "bez aktywnej umowy"}");
+        foreach (EmployeeResult employee in employees)
+            Console.WriteLine($"{employee.Description} | {employee.Position ?? "bez aktywnej umowy"}");
     }
 
-    private void Hire(Cinema cinema)
+    private void Hire(int cinemaId)
     {
-        List<Employee> employees = _employees.GetEmployees();
-        List<Employee> available = employees.FindAll(employee => !employee.IsEmployed);
+        List<EmployeeResult> available = _employees.GetEmployees()
+            .FindAll(employee => employee.CinemaId == null);
         ShowEmployees(available);
         Console.WriteLine("0. Dodaj nowego pracownika");
         int? selectedId = ReadChoice("Wybierz ID pracownika", [.. available.Select(employee => employee.Id), 0]);
         if (selectedId == null)
             return;
 
-        Employee? newEmployee = null;
+        NewEmployeeDto? newEmployee = null;
         if (selectedId == 0)
         {
             string? firstName = ReadText("Imie");
@@ -164,8 +162,7 @@ internal class ConsoleMenu
                 return;
             }
 
-            int newId = employees.Select(employee => employee.Id).DefaultIfEmpty().Max() + 1;
-            newEmployee = new Employee(newId, firstName, lastName);
+            newEmployee = new NewEmployeeDto(firstName, lastName);
         }
 
         string? position = ReadText("Stanowisko");
@@ -175,13 +172,11 @@ internal class ConsoleMenu
             return;
         }
 
-        int employmentId = employees.SelectMany(employee => employee.EmploymentHistory)
-            .Select(employment => employment.Id).DefaultIfEmpty().Max() + 1;
-        int employeeId = newEmployee?.Id ?? selectedId.Value;
-        bool hired = newEmployee == null
-            ? _employees.HireEmployee(employmentId, employeeId, cinema.Id, position, salary, DateTime.Today)
-            : _employees.HireNewEmployee(employmentId, newEmployee, cinema.Id, position, salary, DateTime.Today);
-        Console.WriteLine(hired ? $"Zatrudniono pracownika o ID {employeeId}." : "Nie udalo sie zatrudnic pracownika.");
+        EmploymentDto employment = new EmploymentDto(cinemaId, position, salary, DateTime.Today);
+        int? employeeId = newEmployee == null
+            ? _employees.HireEmployee(selectedId.Value, employment)
+            : _employees.HireNewEmployee(newEmployee, employment);
+        Console.WriteLine(employeeId.HasValue ? $"Zatrudniono pracownika o ID {employeeId}." : "Nie udalo sie zatrudnic pracownika.");
     }
 
     private bool RemoveCinema(int cinemaId)
@@ -207,22 +202,22 @@ internal class ConsoleMenu
             return;
         }
 
-        MovieResultDto? movie = _tickets.BuyLicense(new BuyLicenseDto(title, cost));
+        MovieResult? movie = _tickets.BuyLicense(new BuyLicenseDto(title, cost));
         Console.WriteLine(movie == null ? "Nie udalo sie kupic licencji."
             : $"Kupiono licencje dla calej sieci. ID filmu: {movie.Id} | {movie.Title}");
     }
 
-    private void RunTicketPurchase(Cinema cinema)
+    private void RunTicketPurchase(int cinemaId)
     {
-        List<MovieResultDto> films = _tickets.GetMovies();
-        List<ScreeningRoom> rooms = cinema.Rooms;
+        List<MovieResult> films = _tickets.GetMovies();
+        List<RoomResult> rooms = _network.GetRooms(cinemaId);
         if (films.Count == 0 || rooms.Count == 0)
         {
             Console.WriteLine("Do sprzedazy biletu potrzebujesz filmu z licencja i sali.");
             return;
         }
 
-        foreach (MovieResultDto film in films)
+        foreach (MovieResult film in films)
             Console.WriteLine($"ID filmu: {film.Id} | {film.Title}");
         int? filmId = films.Count == 1
             ? films[0].Id
@@ -230,7 +225,7 @@ internal class ConsoleMenu
         if (filmId is null or 0)
             return;
 
-        foreach (ScreeningRoom room in rooms)
+        foreach (RoomResult room in rooms)
             Console.WriteLine($"ID sali: {room.Id} | {room.Name}");
         int? roomId = rooms.Count == 1
             ? rooms[0].Id
@@ -238,33 +233,33 @@ internal class ConsoleMenu
         if (roomId is null or 0)
             return;
 
-        SeatPool? pool = _tickets.GetSeatPool(cinema.Id, roomId.Value, filmId.Value);
-        if (pool == null || pool.GetAvailableSeatCount() == 0)
+        SeatPoolResult? pool = _tickets.GetSeatPool(cinemaId, roomId.Value, filmId.Value);
+        if (pool == null || pool.AvailableSeatCount == 0)
         {
             Console.WriteLine("Brak wolnych miejsc na ten film w wybranej sali.");
             return;
         }
 
-        Console.WriteLine($"{pool.Movie.Title} | {pool.Room.Name}");
-        List<int> rows = pool.GetAvailableRows();
+        Console.WriteLine($"{pool.MovieTitle} | {pool.RoomName}");
+        List<int> rows = pool.AvailableRows;
         Console.WriteLine($"Dostepne rzedy: {string.Join(", ", rows)}");
         int? row = ReadChoice("Wybierz rzad (0 = wroc)", [.. rows, 0]);
         if (row is null or 0)
             return;
 
-        List<int> seats = pool.GetAvailableSeatsInRow(row.Value);
+        List<int> seats = _tickets.GetAvailableSeatsInRow(cinemaId, roomId.Value, filmId.Value, row.Value);
         Console.WriteLine($"Dostepne miejsca w rzedzie {row}: {string.Join(", ", seats)}");
         int? seat = ReadChoice("Wybierz miejsce (0 = wroc)", [.. seats, 0]);
         if (seat is null or 0)
             return;
 
-        Console.WriteLine($"1. Normalny - {RegularTicket.Fare:0.00} zl");
-        Console.WriteLine($"2. Ulgowy - {ReducedTicket.Fare:0.00} zl");
+        Console.WriteLine($"1. Normalny - {pool.RegularPrice:0.00} zl");
+        Console.WriteLine($"2. Ulgowy - {pool.ReducedPrice:0.00} zl");
         int? type = ReadChoice("Wybierz rodzaj biletu (0 = wroc)", [1, 2, 0]);
         if (type is null or 0)
             return;
 
-        Ticket? ticket = _tickets.SellTicket(cinema.Id, roomId.Value, filmId.Value, row.Value, seat.Value,
+        TicketResult? ticket = _tickets.SellTicket(cinemaId, roomId.Value, filmId.Value, row.Value, seat.Value,
             isReduced: type == 2);
         Console.WriteLine(ticket == null
             ? "Nie udalo sie kupic biletu."

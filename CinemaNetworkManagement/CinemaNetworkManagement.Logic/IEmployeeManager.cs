@@ -1,11 +1,12 @@
-using CinemaNetworkManagement.Model;
+using CinemaNetworkManagement.DTO.DTOs;
+using CinemaNetworkManagement.DTO.Results;
 
 namespace CinemaNetworkManagement.Logic;
 
 public interface IEmployeeManager
 {
-    List<Employee> GetEmployees();
-    bool HireNewEmployee(int employmentId, Employee employee, int cinemaId, string position, decimal salary, DateTime startDate);
-    bool HireEmployee(int employmentId, int employeeId, int cinemaId, string position, decimal salary, DateTime startDate);
+    List<EmployeeResult> GetEmployees();
+    int? HireNewEmployee(NewEmployeeDto employee, EmploymentDto employment);
+    int? HireEmployee(int employeeId, EmploymentDto employment);
     bool FireEmployee(int employeeId, DateTime endDate);
 }
