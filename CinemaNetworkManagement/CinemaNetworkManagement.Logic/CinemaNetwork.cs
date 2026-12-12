@@ -1,51 +1,64 @@
+using CinemaNetworkManagement.Dal;
 using CinemaNetworkManagement.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace CinemaNetworkManagement.Logic;
 
+public enum CinemaDeactivationResult
+{
+    Removed,
+    ActiveEmployments,
+    CinemaUnavailable
+}
+
 public class CinemaNetwork
 {
-    private readonly ICinemasSource _cinemas;
-    public string Name { get; set; }
+    private readonly CinemaDbContext _db;
 
-    public CinemaNetwork(string name, ICinemasSource cinemas)
+    public CinemaNetwork(CinemaDbContext db)
     {
-        Name = name;
-        _cinemas = cinemas;
+        _db = db;
     }
 
-    public List<Cinema> GetCinemas() => _cinemas.AllCinemas();
+    public List<Cinema> GetCinemas() => _db.Cinemas
+        .Include(cinema => cinema.Rooms)
+        .OrderBy(cinema => cinema.Id).ToList();
 
-    public bool AddCinema(Cinema cinema) =>
-        cinema.Id > 0 && !string.IsNullOrWhiteSpace(cinema.Name) && _cinemas.AddCinema(cinema);
-
-    public bool AddRoom(int cinemaId, int roomId, string name, int rows, int seatsPerRow)
+    public bool AddCinema(Cinema cinema)
     {
-        List<Cinema> cinemas = GetCinemas();
-        Cinema? cinema = cinemas.Find(item => item.Id == cinemaId && item.IsActive);
-        if (cinema == null || roomId <= 0 || string.IsNullOrWhiteSpace(name) ||
-            rows <= 0 || seatsPerRow <= 0 || (long)rows * seatsPerRow > int.MaxValue ||
-            cinemas.Any(item => item.Rooms.Exists(room => room.Id == roomId)))
+        if (cinema.Id <= 0 || string.IsNullOrWhiteSpace(cinema.Name) || _db.Cinemas.Find(cinema.Id) != null)
             return false;
 
-        ScreeningRoom room = new ScreeningRoom(roomId, name, cinema, rows, seatsPerRow);
-        return cinema.AddRoom(room) && _cinemas.UpdateCinema(cinema);
+        _db.Cinemas.Add(cinema);
+        return _db.SaveChanges() > 0;
     }
 
-    public bool RegisterCustomer(int cinemaId, Customer customer)
+    public int? AddRoom(int cinemaId, string name, int rows, int seatsPerRow)
     {
-        List<Cinema> cinemas = GetCinemas();
-        Cinema? cinema = cinemas.Find(item => item.Id == cinemaId);
-        if (cinema == null || string.IsNullOrWhiteSpace(customer.FirstName) ||
-            string.IsNullOrWhiteSpace(customer.LastName) ||
-            cinemas.Any(item => item.Customers.Exists(person => person.Id == customer.Id)))
-            return false;
+        Cinema? cinema = _db.Cinemas.Find(cinemaId);
+        if (cinema == null || !cinema.IsActive || string.IsNullOrWhiteSpace(name) ||
+            rows <= 0 || seatsPerRow <= 0 || (long)rows * seatsPerRow > int.MaxValue)
+            return null;
 
-        return cinema.RegisterCustomer(customer) && _cinemas.UpdateCinema(cinema);
+        int lastId = _db.ScreeningRooms.Max(room => (int?)room.Id) ?? 0;
+        if (lastId == int.MaxValue)
+            return null;
+
+        ScreeningRoom room = new ScreeningRoom(lastId + 1, name, cinema, rows, seatsPerRow);
+        return cinema.AddRoom(room) && _db.SaveChanges() > 0 ? room.Id : null;
     }
 
-    public bool DeactivateCinema(int cinemaId)
+    public CinemaDeactivationResult DeactivateCinema(int cinemaId)
     {
-        Cinema? cinema = GetCinemas().Find(item => item.Id == cinemaId);
-        return cinema != null && cinema.Deactivate() && _cinemas.UpdateCinema(cinema);
+        Cinema? cinema = _db.Cinemas.Find(cinemaId);
+        if (cinema == null || !cinema.IsActive)
+            return CinemaDeactivationResult.CinemaUnavailable;
+        if (_db.Employments.Any(employment => employment.CinemaId == cinemaId && employment.EndDate == null))
+            return CinemaDeactivationResult.ActiveEmployments;
+        if (!cinema.Deactivate())
+            return CinemaDeactivationResult.CinemaUnavailable;
+
+        _db.SaveChanges();
+        return CinemaDeactivationResult.Removed;
     }
 }

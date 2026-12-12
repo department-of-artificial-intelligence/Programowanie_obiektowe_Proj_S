@@ -1,47 +1,63 @@
+using CinemaNetworkManagement.Dal;
 using CinemaNetworkManagement.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace CinemaNetworkManagement.Logic;
 
-public class EmployeeManager
+public class EmployeeManager : IEmployeeManager
 {
-    private readonly ISourceEmployee _employees;
-    private readonly ICinemasSource _cinemas;
+    private readonly CinemaDbContext _db;
 
-    public EmployeeManager(ISourceEmployee employees, ICinemasSource cinemas)
+    public EmployeeManager(CinemaDbContext db)
     {
-        _employees = employees;
-        _cinemas = cinemas;
+        _db = db;
     }
 
-    public List<Employee> GetEmployees() => _employees.AllEmployees();
+    public List<Employee> GetEmployees() => _db.Employees
+        .Include(employee => employee.EmploymentHistory).ThenInclude(employment => employment.Cinema)
+        .OrderBy(employee => employee.Id).ToList();
 
-    public bool AddEmployee(Employee employee) =>
-        employee.Id > 0 && !string.IsNullOrWhiteSpace(employee.FirstName) &&
-        !string.IsNullOrWhiteSpace(employee.LastName) && _employees.AddEmployee(employee);
+    public bool HireNewEmployee(int employmentId, Employee employee, int cinemaId, string position,
+        decimal salary, DateTime startDate)
+    {
+        if (!IsValidEmployee(employee) || _db.Employees.Find(employee.Id) != null ||
+            !PrepareEmployment(employmentId, employee, cinemaId, position, salary, startDate))
+            return false;
+
+        _db.Employees.Add(employee);
+        return _db.SaveChanges() > 0;
+    }
 
     public bool HireEmployee(int employmentId, int employeeId, int cinemaId, string position,
         decimal salary, DateTime startDate)
     {
-        if (employmentId <= 0 || string.IsNullOrWhiteSpace(position) || salary <= 0)
-            return false;
-
-        List<Employee> employees = GetEmployees();
-        Employee? employee = employees.Find(item => item.Id == employeeId);
-        if (employee == null || employee.IsEmployed ||
-            employees.Any(item => item.EmploymentHistory.Exists(agreement => agreement.Id == employmentId)))
-            return false;
-
-        Cinema? cinema = _cinemas.AllCinemas().Find(item => item.Id == cinemaId && item.IsActive);
-        if (cinema == null)
-            return false;
-
-        Employment employment = new Employment(employmentId, employee, cinema, position, salary, startDate);
-        return employee.AddEmployment(employment) && _employees.UpdateEmployee(employee);
+        Employee? employee = GetEmployees().Find(item => item.Id == employeeId);
+        return employee != null &&
+            PrepareEmployment(employmentId, employee, cinemaId, position, salary, startDate) &&
+            _db.SaveChanges() > 0;
     }
 
     public bool FireEmployee(int employeeId, DateTime endDate)
     {
         Employee? employee = GetEmployees().Find(item => item.Id == employeeId);
-        return employee != null && employee.EndCurrentEmployment(endDate) && _employees.UpdateEmployee(employee);
+        return employee != null && employee.EndCurrentEmployment(endDate) && _db.SaveChanges() > 0;
     }
+
+    private bool PrepareEmployment(int employmentId, Employee employee, int cinemaId,
+        string position, decimal salary, DateTime startDate)
+    {
+        if (employmentId <= 0 || string.IsNullOrWhiteSpace(position) || salary <= 0 || employee.IsEmployed ||
+            _db.Employments.Find(employmentId) != null)
+            return false;
+
+        Cinema? cinema = _db.Cinemas.Find(cinemaId);
+        if (cinema == null || !cinema.IsActive)
+            return false;
+
+        return employee.AddEmployment(new Employment(employmentId, employee, cinema, position, salary, startDate));
+    }
+
+    private static bool IsValidEmployee(Employee employee) =>
+        employee.Id > 0 && !string.IsNullOrWhiteSpace(employee.FirstName) &&
+        !string.IsNullOrWhiteSpace(employee.LastName);
 }

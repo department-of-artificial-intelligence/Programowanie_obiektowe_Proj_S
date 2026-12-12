@@ -2,7 +2,7 @@ namespace CinemaNetworkManagement.Model;
 
 public abstract class Person
 {
-    public int Id { get; }
+    public int Id { get; private set; }
     public string FirstName { get; set; }
     public string LastName { get; set; }
 

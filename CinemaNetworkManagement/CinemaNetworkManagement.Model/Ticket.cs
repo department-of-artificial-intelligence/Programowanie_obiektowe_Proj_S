@@ -1,30 +1,29 @@
 namespace CinemaNetworkManagement.Model;
 
-public class Ticket
+public abstract class Ticket
 {
-    public int Id { get; }
-    public Customer Customer { get; }
-    public Screening Screening { get; }
-    public int Row { get; }
-    public int SeatNumber { get; }
-    public decimal DiscountPercent { get; }
+    public int Id { get; private set; }
+    public int SeatPoolId { get; private set; }
+    public SeatPool SeatPool { get; private set; } = null!;
+    public int Row { get; private set; }
+    public int SeatNumber { get; private set; }
     public DateTime? PurchasedAt { get; private set; }
     public decimal Price { get; private set; }
     public bool IsCancelled { get; private set; }
     public bool IsSold => PurchasedAt.HasValue;
 
-    public Ticket(int id, Customer customer, Screening screening, int row, int seatNumber, decimal discountPercent = 0m)
-    {
-        if (discountPercent < 0m || discountPercent > 100m)
-            throw new ArgumentOutOfRangeException(nameof(discountPercent), "Znizka musi byc w zakresie od 0 do 100 procent.");
+    protected Ticket() { }
 
+    protected Ticket(int id, SeatPool seatPool, int row, int seatNumber)
+    {
         Id = id;
-        Customer = customer;
-        Screening = screening;
+        SeatPoolId = seatPool.Id;
+        SeatPool = seatPool;
         Row = row;
         SeatNumber = seatNumber;
-        DiscountPercent = discountPercent;
     }
+
+    public abstract decimal CalculatePrice();
 
     internal bool Sell()
     {
@@ -44,6 +43,4 @@ public class Ticket
         IsCancelled = true;
         return true;
     }
-
-    public decimal CalculatePrice() => Screening.BasePrice * (1m - DiscountPercent / 100m);
 }
