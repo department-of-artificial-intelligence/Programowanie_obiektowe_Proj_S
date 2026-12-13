@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Project.ConsoleApp/Project.ConsoleApp.csproj" />
+  <Project Path="Project.DAL/Project.DAL.csproj" Id="bbb6ed1f-e468-45e5-b75b-a2e11f6dce4f" />
+  <Project Path="Project.DTO/Project.DTO.csproj" Id="f6ae0dad-4b0b-49cd-a4f8-61d08f6d7649" />
+  <Project Path="Project.Models/Project.Models.csproj" />
+  <Project Path="Project.Services/Project.Services.csproj" Id="8d17f390-4413-411a-9bfb-80454b506740" />
+</Solution>

@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Project.DTO\Project.DTO.csproj" />
+    <ProjectReference Include="..\Project.Models\Project.Models.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Abstractions\Pizzeria\" />
+    <Folder Include="Abstractions\Orders\" />
+    <Folder Include="Implementations\Pizzeria\" />
+    <Folder Include="Implementations\Orders\" />
+  </ItemGroup>
+
+</Project>
