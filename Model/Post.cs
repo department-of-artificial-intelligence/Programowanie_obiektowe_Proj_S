@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Model.Enums;
+﻿using Model.Enums;
 namespace Model
 {
     public class Post

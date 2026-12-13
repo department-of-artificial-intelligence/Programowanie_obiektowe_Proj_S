@@ -1,5 +1,4 @@
-﻿
-namespace Model
+﻿namespace Model
 {
     public class Movie
     {
@@ -9,7 +8,7 @@ namespace Model
         public required string Director { get; set; }
         public int YearOfRelease { get; set; }
         public ICollection<MovieCategory> Categories { get; set; } = new List<MovieCategory>();
-        public List<string> Actors { get; set; } = new List<string>();
+        public ICollection<MovieActor> Actors { get; set; } = new List<MovieActor>();
         public int AwardCount { get; set; }
         public string TrailerUrl { get; set; } = string.Empty;
         public bool IsActiveInCatalog { get; set; } = true;

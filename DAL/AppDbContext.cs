@@ -1,8 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DAL
 {
@@ -17,13 +14,32 @@ namespace DAL
         public DbSet<CommentLike> CommentLikes { get; set; } = null!;
         public DbSet<UserRoleAssignment> UserRoles { get; set; } = null!;
         public DbSet<MovieCategory> MovieCategories { get; set; } = null!;
-        public AppDbContext(DbContextOptions<AppDbContext> options): base(options)
+
+        public DbSet<Actor> Actors { get; set; } = null!;
+        public DbSet<MovieActor> MovieActors { get; set; } = null!;
+
+        public DbSet<QueueEntry> RentalQueue { get; set; } = null!;
+
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // Jeden egzemplarz filmu, dowolna liczba zwróconych wypożyczeń.
+            modelBuilder.Entity<Rental>()
+                .HasIndex(r => r.MovieId).IsUnique().HasFilter("[ReturnedAt] IS NULL");
+
+            modelBuilder.Entity<QueueEntry>()
+                .HasIndex(q => new { q.MovieId, q.UserId }).IsUnique();
+            modelBuilder.Entity<QueueEntry>()
+                .HasOne(q => q.User).WithMany().HasForeignKey(q => q.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
+            modelBuilder.Entity<QueueEntry>()
+                .HasOne(q => q.Movie).WithMany().HasForeignKey(q => q.MovieId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<Rental>()
                 .HasOne(r => r.Movie)
@@ -42,9 +58,9 @@ namespace DAL
                 .HasForeignKey(r => r.MovieId)
                 .OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<Post>()
-                .HasOne(r=>r.Author)
+                .HasOne(r => r.Author)
                 .WithMany()
-                .HasForeignKey(r=>r.AuthorId)
+                .HasForeignKey(r => r.AuthorId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<Comment>()
@@ -84,7 +100,6 @@ namespace DAL
                 .HasForeignKey(cl => cl.UserId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-
             modelBuilder.Entity<UserRoleAssignment>()
                 .HasKey(ura => new { ura.UserId, ura.Role });
 
@@ -103,13 +118,25 @@ namespace DAL
 
             modelBuilder.Entity<MovieCategory>()
                 .HasOne(mc => mc.Movie)
-                .WithMany(m=>m.Categories)
+                .WithMany(m => m.Categories)
                 .HasForeignKey(mc => mc.MovieId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Username)
                 .IsUnique();
+
+            modelBuilder.Entity<MovieActor>()
+                .HasOne(ma => ma.Actor)
+                .WithMany(a => a.Movies)
+                .HasForeignKey(ma => ma.ActorId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<MovieActor>()
+                .HasOne(ma => ma.Movie)
+                .WithMany(m => m.Actors)
+                .HasForeignKey(ma => ma.MovieId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }
