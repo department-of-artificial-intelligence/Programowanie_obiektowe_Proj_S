@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Korepetycje.Services
+namespace Korepetycje.Services.Services
 {
-    public class Schedule
+    public abstract class Activity
     {
-
+        
     }
 }
