@@ -11,7 +11,7 @@ using Projekt.Repositories.Data;
 namespace Projekt.Repositories.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261213154833_InitialCreate")]
+    [Migration("20261213190951_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -236,9 +236,6 @@ namespace Projekt.Repositories.Migrations
 
                     b.OwnsMany("Projekt.Models.TerminDostepnosci", "AvailableDates", b1 =>
                         {
-                            b1.Property<int>("KorepetytorId")
-                                .HasColumnType("INTEGER");
-
                             b1.Property<int>("Id")
                                 .ValueGeneratedOnAdd()
                                 .HasColumnType("INTEGER");
@@ -249,10 +246,15 @@ namespace Projekt.Repositories.Migrations
                             b1.Property<TimeSpan>("From")
                                 .HasColumnType("TEXT");
 
+                            b1.Property<int>("KorepetytorId")
+                                .HasColumnType("INTEGER");
+
                             b1.Property<TimeSpan>("To")
                                 .HasColumnType("TEXT");
 
-                            b1.HasKey("KorepetytorId", "Id");
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("KorepetytorId");
 
                             b1.ToTable("TerminDostepnosci");
 
@@ -269,9 +271,6 @@ namespace Projekt.Repositories.Migrations
                 {
                     b.OwnsMany("Projekt.Models.Ocena", "Oceny", b1 =>
                         {
-                            b1.Property<int>("UczenId")
-                                .HasColumnType("INTEGER");
-
                             b1.Property<int>("Id")
                                 .ValueGeneratedOnAdd()
                                 .HasColumnType("INTEGER");
@@ -283,7 +282,12 @@ namespace Projekt.Repositories.Migrations
                             b1.Property<double>("NumericGrade")
                                 .HasColumnType("REAL");
 
-                            b1.HasKey("UczenId", "Id");
+                            b1.Property<int>("UczenId")
+                                .HasColumnType("INTEGER");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("UczenId");
 
                             b1.ToTable("Ocena");
 

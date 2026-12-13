@@ -26,14 +26,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Uczen>(e =>
         {
             e.Property(u => u.PoziomNauczania).HasConversion<string>();
-            e.OwnsMany(u => u.Oceny);
+
+            // Own single-column key so SQLite can generate it
+            e.OwnsMany(u => u.Oceny, o =>
+            {
+                o.Property<int>("Id");
+                o.HasKey("Id");
+            });
         });
 
         b.Entity<Korepetytor>(e =>
         {
             e.Property(k => k.HourlyRate).HasPrecision(10, 2);
-            e.OwnsMany(k => k.AvailableDates);
 
+            e.OwnsMany(k => k.AvailableDates, d =>
+            {
+                d.Property<int>("Id");
+                d.HasKey("Id");
+            });
+
+            // Przedmiot -> Korepetytorzy: one-to-many
             e.HasOne(k => k.Przedmiot)
                 .WithMany()
                 .HasForeignKey("PrzedmiotId")
@@ -62,6 +74,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Lekcja <-> Uczen: many-to-many (join table created by EF)
             e.HasMany(l => l.Students).WithMany();
 
             e.HasMany(l => l.Payments)

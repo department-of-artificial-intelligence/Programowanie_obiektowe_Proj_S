@@ -1,5 +1,6 @@
-namespace Projekt.Services.Korepetytor;
 using Projekt.Models;
+
+namespace Projekt.Services.Korepetytor;
 
 public class TerminDto
 {
@@ -31,7 +32,7 @@ public class CreateKorepetytorDto
 
 public static class KorepetytorMapper
 {
-    public static KorepetytorDto ToDto(Korepetytor k) => new()
+    public static KorepetytorDto ToDto(Models.Korepetytor k) => new()
     {
         Id = k.Id, Name = k.Name, Surname = k.Surname, Email = k.Email,
         HourlyRate = k.HourlyRate,
@@ -41,7 +42,7 @@ public static class KorepetytorMapper
             .ToList()
     };
 
-    public static Korepetytor ToEntity(CreateKorepetytorDto d, Przedmiot p) =>
+    public static Models.Korepetytor ToEntity(CreateKorepetytorDto d, Przedmiot p) =>
         new(d.Name, d.Surname, d.Email, d.HourlyRate, p);
 
     public static TerminDostepnosci ToEntity(TerminDto d) => new(d.Day, d.From, d.To);

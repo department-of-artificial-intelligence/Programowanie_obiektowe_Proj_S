@@ -84,14 +84,15 @@ namespace Projekt.Repositories.Migrations
                 name: "Ocena",
                 columns: table => new
                 {
-                    UczenId = table.Column<int>(type: "INTEGER", nullable: false),
-                    Id = table.Column<int>(type: "INTEGER", nullable: false),
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
                     NumericGrade = table.Column<double>(type: "REAL", nullable: false),
-                    Descripiton = table.Column<string>(type: "TEXT", nullable: false)
+                    Descripiton = table.Column<string>(type: "TEXT", nullable: false),
+                    UczenId = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Ocena", x => new { x.UczenId, x.Id });
+                    table.PrimaryKey("PK_Ocena", x => x.Id);
                     table.ForeignKey(
                         name: "FK_Ocena_Osoby_UczenId",
                         column: x => x.UczenId,
@@ -104,15 +105,16 @@ namespace Projekt.Repositories.Migrations
                 name: "TerminDostepnosci",
                 columns: table => new
                 {
-                    KorepetytorId = table.Column<int>(type: "INTEGER", nullable: false),
-                    Id = table.Column<int>(type: "INTEGER", nullable: false),
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
                     Day = table.Column<int>(type: "INTEGER", nullable: false),
                     From = table.Column<TimeSpan>(type: "TEXT", nullable: false),
-                    To = table.Column<TimeSpan>(type: "TEXT", nullable: false)
+                    To = table.Column<TimeSpan>(type: "TEXT", nullable: false),
+                    KorepetytorId = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TerminDostepnosci", x => new { x.KorepetytorId, x.Id });
+                    table.PrimaryKey("PK_TerminDostepnosci", x => x.Id);
                     table.ForeignKey(
                         name: "FK_TerminDostepnosci_Osoby_KorepetytorId",
                         column: x => x.KorepetytorId,
@@ -184,6 +186,11 @@ namespace Projekt.Repositories.Migrations
                 column: "TutorId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Ocena_UczenId",
+                table: "Ocena",
+                column: "UczenId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Osoby_PrzedmiotId",
                 table: "Osoby",
                 column: "PrzedmiotId");
@@ -192,6 +199,11 @@ namespace Projekt.Repositories.Migrations
                 name: "IX_Platnosci_LessonId",
                 table: "Platnosci",
                 column: "LessonId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TerminDostepnosci_KorepetytorId",
+                table: "TerminDostepnosci",
+                column: "KorepetytorId");
         }
 
         /// <inheritdoc />
