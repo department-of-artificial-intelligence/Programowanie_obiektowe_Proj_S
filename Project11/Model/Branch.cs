@@ -21,7 +21,7 @@ namespace Project1.Model
             get => _id;
             set
             {
-                if (value <= 0) throw new ArgumentOutOfRangeException("IdOutOfRange");
+                if (value < 0) throw new ArgumentOutOfRangeException("IdOutOfRange");
                 _id = value;
             }
         }
@@ -88,19 +88,14 @@ namespace Project1.Model
                 _cars = value;
             }
         }
-        public Branch(int id, string name, string address, string city, string phoneNumber, string openingHours)
+        public Branch() { }
+        public Branch(string name, string address, string city, string phoneNumber, string openingHours)
         {
-            Id = id;
             Name = name;
             Address = address;
             City = city;
             PhoneNumber = phoneNumber;
             OpeningHours = openingHours;
-        }
-        public Branch(int id, string name, string address, string city, string phoneNumber, string openingHours, List<Employee> employees, List<Car> cars):this(id, name, address, city, phoneNumber, openingHours)
-        {
-            Employees = employees;
-            Cars = cars;
         }
     }
 }
