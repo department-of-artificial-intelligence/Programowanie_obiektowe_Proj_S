@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Shelter.Interfaces\Shelter.Interfaces.csproj" />
     <ProjectReference Include="..\Shelter.Model\Shelter.Model.csproj" />
   </ItemGroup>
 

@@ -1,19 +1,22 @@
 ﻿namespace Shelter.Model.DataModels
 {
-    public class Shelter
+    public class ShelterNetwork
     {
-        public int Id { get; set; }
-        public string Address { get; set; }
-        public List<Sector> Sectors { get; set; }
-        public List<Animal> Animals { get; set; }
-        public List<Employee> Employees { get; set; }
-        public Shelter(int id, string address, List<Sector> sectors, List<Animal> animals, List<Employee> employees)
+        public List<AnimalShelter> Shelters = new();
+
+        public void AddShelter(AnimalShelter shelter)
         {
-            Id = id;
-            Address = address;
-            Sectors = sectors;
-            Animals = animals;
-            Employees = employees;
+            if (Shelters.Contains(shelter))
+                throw new InvalidOperationException($"Schronisko {shelter.Name} już istnieje.");
+            Shelters.Add(shelter);
+        }
+
+        public void RemoveShelter(AnimalShelter shelter)
+        {
+            if (Shelters.Contains(shelter))
+                Shelters.Remove(shelter);
+            else
+                throw new InvalidOperationException($"Schronisko {shelter.Name} nie istnieje.");
         }
     }
 }

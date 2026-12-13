@@ -6,22 +6,23 @@ using System.Threading.Tasks;
 
 namespace Shelter.Model.DataModels
 {
-    public class Animal
+
+    public abstract class Animal
     {
-        public int Id {  get; set; } 
-        public int ShelterId { get; set; }
-        public int SectorId { get; set; }
-        public string Species { get; set; }
-        public string Breed { get; set; }
-        public DateOnly ArrivalDate { get; set; }
-        public Animal(int id, int shelterId, int sectorId, string species, string breed, DateOnly arrivalDate)
-        {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public int Age { get; set; }
+        public double Weight { get; set; }
+        public AnimalShelter? CurrentShelter { get; internal set; }
+        protected Animal(int id, string name, int age, double weight){
             Id = id;
-            ShelterId = shelterId;
-            SectorId = sectorId;
-            Species = species;
-            Breed = breed;
-            ArrivalDate = arrivalDate;
+            Name = name;
+            Age = age;
+            Weight = weight;
+        }
+        public abstract string Species { get; }
+        public virtual string GetDescription(){
+            return $"{Name}, gatunek: {Species}, wiek: {Age} lat";
         }
     }
 }
