@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Project1.Model;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,5 +12,6 @@ namespace Services.DTO.Car
         public string Model { get; set; }
         public decimal EnginePower { get; set; }
         public decimal PricePerHour { get; set; }
+        public int BranchId { get; set; }
     }
 }
