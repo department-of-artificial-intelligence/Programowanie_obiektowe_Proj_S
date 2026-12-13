@@ -7,12 +7,3 @@ public enum MainMenuOption
     Storage,
     Exit
 }
-
-public enum HardwareMenuOption
-{
-    SystemInfo,
-    CpuInfo,
-    RamMemoryInfo,
-    DiskMemoryInfo,
-    Back
-}

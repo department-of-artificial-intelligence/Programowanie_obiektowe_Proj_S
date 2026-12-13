@@ -2,7 +2,6 @@ namespace ProxmoxManager.Model.Models.Domain;
 
 public class HardwareSpecs
 {
-    public int Id { get; private set; }
     public string CpuModel { get; private set; }
     public int TotalCores { get; private set; }
     public int TotalThreads { get; private set; }

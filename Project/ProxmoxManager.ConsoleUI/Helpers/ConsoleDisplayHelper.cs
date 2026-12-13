@@ -80,38 +80,39 @@ public class ConsoleDisplayHelper
     }
     #endregion
     #region InstanceInfo
-    public static void ShowInstanceInfo(ProxmoxNode nodeStatus)
+    public static void ShowGroupedInstances(IEnumerable<IGrouping<string, VirtualInstance>> groups)
     {
-        var instance = nodeStatus.Instances;
-        Grid grid = new Grid();
+        Grid grid = new();
         grid.AddColumn();
+        grid.AddColumn();
+        var panels = groups.Select(group =>
+        {
+            Table table = new();
+            table.AddColumn("VMID");
+            table.AddColumn("Name");
+            table.AddColumn("RAM");
+            table.AddColumn("Available Threads");
+            table.AddColumn("Disk Size");
+            table.AddColumn("Status");
 
-        var vmTable = new Table()
-            .Caption("[italic]100+ Virtual Machine | 200+ LXC Containers[/]");
-        vmTable.AddColumn("VM ID");
-        vmTable.AddColumn("Name");
-        vmTable.AddColumn("Allocated Cores");
-        vmTable.AddColumn("Allocated RamMb");
-        vmTable.AddColumn("Disk Size Gb");
-        vmTable.AddColumn("Status");
+            foreach (var instance in group)
+            {
+                table.AddRow(
+                    instance.VmId.ToString(),
+                    instance.Name,
+                    $"{instance.AllocatedRamMb} MB",
+                    instance.AllocatedCores.ToString(),
+                    $"{instance.DiskSizeGb} GB",
+                    instance.IsRunning ? "[green]Running[/]" : "[red]Stopped[/]"
+                );
+            }
 
-        grid.AddRow(
-            new Panel(vmTable)
-                .Header("[bold]Virtual Machines & Containers[/]",Justify.Center)
-                .NoBorder()
-        );
-        
-        instance.ForEach(x => vmTable.AddRow(
-            x.VmId.ToString(),
-            x.Name,
-            x.AllocatedCores.ToString(),
-            x.AllocatedRamMb.ToString(),
-            x.DiskSizeGb.ToString(),
-            x.IsRunning.ToString()
-            )
-        );
-        
-        AnsiConsole.Write(new Align(grid, HorizontalAlignment.Center));
+            return new Panel(table)
+                .Header($"[bold]{group.Key}[/]", Justify.Center)
+                .NoBorder();
+        }).ToList();
+        grid.AddRow(panels.ToArray());
+        AnsiConsole.Write(grid);
     }
     #endregion
     #region StorageInfo
@@ -148,5 +149,93 @@ public class ConsoleDisplayHelper
         AnsiConsole.Write(new Align(grid, HorizontalAlignment.Center));
     }
     #endregion
-    
+    #region EditInstance
+    public static void ShowInstanceUpdateResult(bool success, int vmId)
+    {
+        if (success)
+        {
+            AnsiConsole.MarkupLine($"[green]Instance {vmId} updated successfully.[/]");
+        }
+        else
+        {
+            AnsiConsole.MarkupLine($"[red]Failed to update instance {vmId}.[/]");
+        }
+    }
+
+    public static VirtualInstance ReadInstance(string title, IEnumerable<VirtualInstance> instances)
+    {
+        return AnsiConsole.Prompt(
+            new SelectionPrompt<VirtualInstance>()
+                .Title(title)
+                .PageSize(10)
+                .HighlightStyle(new Style(Color.Green))
+                .MoreChoicesText("[grey](Move up and down to reveal more options)[/]")
+                .UseConverter(instance => 
+                    $"{instance.VmId} | {instance.Name} | {instance.GetType().Name}")
+                .AddChoices(instances)
+        );
+    }
+    #endregion
+    #region CreateInstance
+    public static void ShowInstanceCreateResult(bool success, int vmId)
+    {
+        if (success)
+        {
+            AnsiConsole.MarkupLine($"[green]Instance {vmId} created successfully.[/]");
+        }
+        else
+        {
+            AnsiConsole.MarkupLine($"[red]Failed to create instance {vmId}.[/]");
+        }
+    }
+    #endregion
+    #region DeleteInstance
+
+    public static void ShowInstanceDeleteResult(bool success, int vmId)
+    {
+        if (success)
+        {
+            AnsiConsole.MarkupLine($"[green]Instance {vmId} deleted successfully.[/]");
+        }
+        else
+        {
+            AnsiConsole.MarkupLine($"[red]Failed to delete instance {vmId}.[/]");
+        }
+    }
+    #endregion
+    #region AvailableResources
+    public static void ShowAvailableResources(ProxmoxNode node)
+    {
+        var table = new Table();
+        
+        table.AddColumn("Resource");
+        table.AddColumn("Available");
+        
+        table.AddRow("RAM", $"{node.GetAvailableRamMb()} MB");
+        table.AddRow("CPU Threads", node.GetAvailableThreads().ToString());
+        table.AddRow("Disk",$"{node.GetAvailableDiskGb()} GB");
+        
+        AnsiConsole.Write(table);
+    }
+    #endregion
+    #region InstanceState
+    public static void ShowNoInstancesFound()
+    {
+        AnsiConsole.MarkupLine("[yellow]No instances found.[/]");
+    }
+    public static void ShowInstanceToggleStateResult(bool success, int vmId, bool isRunning)
+    {
+        if (!success)
+        {
+            AnsiConsole.MarkupLine($"[red]Failed to {(isRunning ? "stop" : "start")} instance {vmId}.[/]");
+        }
+        else
+        {
+            AnsiConsole.MarkupLine($"[green]Instance {vmId} {(isRunning ? "stopped" : "started")} successfully.[/]");
+        }
+        string state = isRunning ? "Stopped" : "Running";
+        
+        AnsiConsole.MarkupLine($"[green]Instance {vmId} is now {state}[/]");
+    }
+    #endregion
 }

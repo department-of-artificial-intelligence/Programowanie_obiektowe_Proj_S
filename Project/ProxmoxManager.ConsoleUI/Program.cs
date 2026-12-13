@@ -1,12 +1,20 @@
 ﻿using System.Text.Json;
 using Spectre.Console;
-
-using ProxmoxManager.Model.Models;
+using Microsoft.EntityFrameworkCore;
+using ProxmoxManager.Model.Data;
 using ProxmoxManager.ConsoleUI.Menus;
 using ProxmoxManager.Model.Services;
 
+#region Database
+var options = new DbContextOptionsBuilder<ProxmoxDbContext>()
+    .UseInMemoryDatabase("ProxmoxManager")
+    .Options;
+        
+using var dbContext = new ProxmoxDbContext(options);
+#endregion    
+
 #region ServiceImport
-    var service = new ProxmoxResourceManagerService();
+    var service = new ProxmoxResourceManagerService(dbContext);
     try
     {
         string filePath = Path.Combine(AppContext.BaseDirectory, "gimmic_data.json");
@@ -15,7 +23,9 @@ using ProxmoxManager.Model.Services;
         bool status = service.ImportStatusFromJson(jsonData);
         bool instances = service.ImportInstancesFromJson(jsonData);
         bool storage = service.ImportStorageFromJson(jsonData);
-        if(status & instances & storage)
+        bool templates = service.ImportTemplateFromJson(jsonData);
+        
+        if(status && instances && storage && templates)
             AnsiConsole.MarkupLine("[green bold]Json imported successfully![/]");
         else
             AnsiConsole.MarkupLine("[red bold]Failed to import Json![/]");

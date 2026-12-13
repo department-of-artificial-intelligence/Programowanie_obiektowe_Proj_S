@@ -2,7 +2,6 @@ namespace ProxmoxManager.Model.Models.Domain;
 
 public class StoragePools
 {
-    public int Id { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public string Type { get; private set; } = string.Empty;
     public int TotalCapacityGb { get; private set; }

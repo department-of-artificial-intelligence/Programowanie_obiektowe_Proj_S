@@ -16,17 +16,21 @@ public class ProxmoxNode : IResourceAllocatable,IMonitorable
     {
         return Instances.Where(i => i.IsRunning).Sum(i => i.AllocatedRamMb);
     }
-    public int GetAllocatedCores()
+    public int GetAllocatedThreads()
     {
-        return Instances.Where(i => i.IsRunning).Sum(i => i.AllocatedCores);
+        return Instances.Sum(i => i.AllocatedCores);
     }
     public int GetAvailableRamMb()
     {
         return Hardware.TotalRamMb - GetAllocatedRamMb();
     }
-    public int GetAvailableCores()
+    public int GetAvailableThreads()
     {
-        return Hardware.TotalCores - GetAllocatedCores();
+        return Hardware.TotalThreads - GetAllocatedThreads();
+    }
+    public int GetAvailableDiskGb()
+    {
+        return StoragePools.Sum(storage => storage.AvailableCapacityGb);
     }
     public bool GetHealthStatus()
     {
