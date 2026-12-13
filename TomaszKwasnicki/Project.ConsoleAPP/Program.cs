@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using Project.Model;
 using Project.Services;
 
@@ -6,9 +7,8 @@ namespace Project.ConsoleAPP
 {
     internal class Program
     {
-        static void Main(string[] args)
+        static void Main()
         {
-            Console.OutputEncoding = System.Text.Encoding.UTF8;
             Console.WriteLine("=== SYSTEM SMART HOME ===");
 
             var manager = new IOT_Manager();
@@ -18,7 +18,7 @@ namespace Project.ConsoleAPP
 
             while (true)
             {
-                Console.Write("\nWpisz polecenie:");
+                Console.Write("\nWpisz frazę / komendę: ");
                 string? rawInput = Console.ReadLine();
 
                 if (string.IsNullOrWhiteSpace(rawInput))
@@ -35,6 +35,18 @@ namespace Project.ConsoleAPP
                 if (cmd is "pomoc" or "help" or "?")
                 {
                     PrintHelp();
+                }
+                else if (cmd.Contains("dodaj pokoj") || cmd.Contains("dodaj pokój") || cmd.Contains("nowy pokoj") || cmd.Contains("nowy pokój"))
+                {
+                    AddRoomInteractive(manager, rawInput);
+                }
+                else if (cmd.Contains("dodaj sensor") || cmd.Contains("nowy sensor") || cmd.Contains("dodaj czujnik"))
+                {
+                    AddSensorInteractive(manager, rawInput);
+                }
+                else if (cmd.Contains("dodaj urzadzenie") || cmd.Contains("dodaj urządzenie") || cmd.Contains("nowe urzadzenie") || cmd.Contains("nowe urządzenie"))
+                {
+                    AddActuatorInteractive(manager, rawInput);
                 }
                 else if (cmd.Contains("srednia") || cmd.Contains("średnia") || cmd.Contains("avg"))
                 {
@@ -55,19 +67,7 @@ namespace Project.ConsoleAPP
                 }
                 else if (cmd.Contains("historia") || cmd.Contains("logi"))
                 {
-                    var records = manager.GetRecentAverages(5);
-                    if (records.Count == 0)
-                    {
-                        Console.WriteLine("[INFO] Brak zapisanych średnich w bazie danych.");
-                    }
-                    else
-                    {
-                        Console.WriteLine("--- Ostatnie zapisane średnie ---");
-                        foreach (var rec in records)
-                        {
-                            Console.WriteLine($"#{rec.Id} | [{rec.SavedAt:yyyy-MM-dd HH:mm:ss}] {rec.RoomName}: {rec.AverageValue:F2}");
-                        }
-                    }
+                    ShowRoomHistoryInteractive(manager, cmd);
                 }
                 else if (cmd.Contains("status") || cmd.Contains("pokoje") || cmd.Contains("urzadzenia") || cmd.Contains("urządzenia"))
                 {
@@ -76,9 +76,289 @@ namespace Project.ConsoleAPP
                 }
                 else
                 {
-                    Console.WriteLine($"[!] Nie rozpoznano frazy: '{rawInput}'. Wpisz 'pomoc', aby zobaczyć dostępne komendy.");
+                    Console.WriteLine($"Nie rozpoznano frazy: '{rawInput}'. Wpisz 'pomoc', aby zobaczyć dostępne komendy.");
                 }
             }
+        }
+
+        private static void AddRoomInteractive(IOT_Manager manager, string rawInput)
+        {
+            string? roomName = ExtractArgumentAfterPrefix(rawInput, new[]
+            {
+                "dodaj pokoj", "dodaj pokój", "nowy pokoj", "nowy pokój"
+            });
+
+            if (string.IsNullOrWhiteSpace(roomName))
+            {
+                Console.Write("Podaj nazwę nowego pomieszczenia: ");
+                roomName = Console.ReadLine()?.Trim();
+            }
+
+            if (string.IsNullOrWhiteSpace(roomName))
+            {
+                Console.WriteLine("[!] Nazwa pomieszczenia nie może być pusta.");
+                return;
+            }
+
+            manager.AddRoom(roomName);
+            Console.WriteLine($"[OK] Pomieszczenie '{roomName}' jest gotowe w systemie.");
+
+            Console.Write("Czy chcesz od razu dodać urządzenie lub sensor do tego pokoju? (t/n): ");
+            string? answer = Console.ReadLine()?.Trim().ToLowerInvariant();
+
+            if (answer is "t" or "tak" or "y")
+            {
+                Console.Write("Co chcesz dodać? ('sensor' / 'urzadzenie'): ");
+                string? kind = Console.ReadLine()?.Trim().ToLowerInvariant();
+                if (kind is "sensor" or "czujnik")
+                {
+                    AddSensorForSpecificRoom(manager, roomName);
+                }
+                else
+                {
+                    AddActuatorForSpecificRoom(manager, roomName);
+                }
+            }
+        }
+
+        private static void AddSensorInteractive(IOT_Manager manager, string rawInput)
+        {
+            string? targetRoom = ExtractArgumentAfterPrefix(rawInput, new[]
+            {
+                "dodaj sensor", "nowy sensor", "dodaj czujnik"
+            });
+
+            if (string.IsNullOrWhiteSpace(targetRoom))
+            {
+                targetRoom = AskForRoomName(manager);
+            }
+
+            if (string.IsNullOrWhiteSpace(targetRoom))
+                return;
+
+            manager.AddRoom(targetRoom);
+            AddSensorForSpecificRoom(manager, targetRoom);
+        }
+
+        private static void AddSensorForSpecificRoom(IOT_Manager manager, string roomName)
+        {
+            Console.WriteLine("Wybierz typ sensora:");
+            Console.WriteLine("  1 - TemperatureSensor (temperatura)");
+            Console.WriteLine("  2 - HumiditySensor (wilgotność)");
+            Console.Write("Twój wybór (1/2): ");
+            string? choice = Console.ReadLine()?.Trim();
+
+            Console.Write("Podaj nazwę sensora: ");
+            string? name = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+                name = choice == "2" ? $"Wilg_{roomName}" : $"Temp_{roomName}";
+
+            if (choice == "2")
+            {
+                float critVal = ReadFloat("Podaj wartość krytyczną wilgotności (np. 65): ", 65.0f);
+                var humSensor = new HumiditySensor
+                {
+                    Name = name,
+                    CritVal = critVal
+                };
+                manager.RegisterDeviceToRoom(roomName, humSensor);
+                Console.WriteLine($"[OK] Dodano sensor wilgotności '{name}' (crit: {critVal}) do pokoju '{roomName}'.");
+            }
+            else
+            {
+                float minTemp = ReadFloat("Podaj minimalną temperaturę (np. 18): ", 18.0f);
+                float maxTemp = ReadFloat("Podaj maksymalną temperaturę (np. 24): ", 24.0f);
+                var tempSensor = new TemperatureSensor
+                {
+                    Name = name,
+                    MinTemp = minTemp,
+                    MaxTemp = maxTemp
+                };
+                manager.RegisterDeviceToRoom(roomName, tempSensor);
+                Console.WriteLine($"[OK] Dodano sensor temperatury '{name}' [{minTemp}..{maxTemp}] do pokoju '{roomName}'.");
+            }
+        }
+
+        private static void AddActuatorInteractive(IOT_Manager manager, string rawInput)
+        {
+            string? targetRoom = ExtractArgumentAfterPrefix(rawInput, new[]
+            {
+                "dodaj urzadzenie", "dodaj urządzenie", "nowe urzadzenie", "nowe urządzenie"
+            });
+
+            if (string.IsNullOrWhiteSpace(targetRoom))
+            {
+                targetRoom = AskForRoomName(manager);
+            }
+
+            if (string.IsNullOrWhiteSpace(targetRoom))
+                return;
+
+            manager.AddRoom(targetRoom);
+            AddActuatorForSpecificRoom(manager, targetRoom);
+        }
+
+        private static void AddActuatorForSpecificRoom(IOT_Manager manager, string roomName)
+        {
+            Console.WriteLine("Wybierz typ urządzenia wykonawczego:");
+            Console.WriteLine("  1 - Radiator (grzejnik)");
+            Console.WriteLine("  2 - AirCondition (klimatyzacja)");
+            Console.WriteLine("  3 - LedStrip (taśma LED)");
+            Console.WriteLine("  4 - Ventilation (wentylacja)");
+            Console.Write("Twój wybór (1-4): ");
+            string? choice = Console.ReadLine()?.Trim();
+
+            Console.Write("Podaj nazwę urządzenia: ");
+            string? name = Console.ReadLine()?.Trim();
+
+            switch (choice)
+            {
+                case "2":
+                    {
+                        var ac = new AirCondition { Name = string.IsNullOrWhiteSpace(name) ? $"Klima_{roomName}" : name };
+                        Console.Write("Podaj tryb pracy (np. Auto, Cool, Heat): ");
+                        string? mode = Console.ReadLine()?.Trim();
+                        if (!string.IsNullOrWhiteSpace(mode))
+                            ac.SetMode(mode);
+
+                        float targetTemp = ReadFloat("Podaj temperaturę docelową (np. 21): ", 21.0f);
+                        ac.SetTargetTemperature(targetTemp);
+
+                        manager.RegisterDeviceToRoom(roomName, ac);
+                        Console.WriteLine($"[OK] Dodano AirCondition '{ac.Name}' do pokoju '{roomName}'.");
+                        break;
+                    }
+                case "3":
+                    {
+                        var led = new LedStrip { Name = string.IsNullOrWhiteSpace(name) ? $"LED_{roomName}" : name };
+                        Console.Write("Podaj kolor HEX (np. #FFAA00): ");
+                        string? hex = Console.ReadLine()?.Trim();
+                        if (!string.IsNullOrWhiteSpace(hex))
+                            led.SetColor(hex);
+
+                        int brightness = ReadInt("Podaj jasność (0-100): ", 80);
+                        led.SetBrightness(brightness);
+
+                        manager.RegisterDeviceToRoom(roomName, led);
+                        Console.WriteLine($"[OK] Dodano LedStrip '{led.Name}' do pokoju '{roomName}'.");
+                        break;
+                    }
+                case "4":
+                    {
+                        var vent = new Ventilation { Name = string.IsNullOrWhiteSpace(name) ? $"Wentylacja_{roomName}" : name };
+                        int speed = ReadInt("Podaj prędkość wentylatora (0-100): ", 50);
+                        vent.SetFanSpeed(speed);
+
+                        manager.RegisterDeviceToRoom(roomName, vent);
+                        Console.WriteLine($"[OK] Dodano Ventilation '{vent.Name}' do pokoju '{roomName}'.");
+                        break;
+                    }
+                default:
+                    {
+                        var rad = new Radiator { Name = string.IsNullOrWhiteSpace(name) ? $"Grzejnik_{roomName}" : name };
+                        float targetTemp = ReadFloat("Podaj temperaturę docelową grzejnika (np. 21.5): ", 21.5f);
+                        rad.SetTargetTemperature(targetTemp);
+
+                        manager.RegisterDeviceToRoom(roomName, rad);
+                        Console.WriteLine($"[OK] Dodano Radiator '{rad.Name}' do pokoju '{roomName}'.");
+                        break;
+                    }
+            }
+        }
+
+        private static void ShowRoomHistoryInteractive(IOT_Manager manager, string cmd)
+        {
+            string roomName = ExtractRoomName(cmd, manager);
+
+            bool explicitRoomMentioned = false;
+            foreach (var r in manager.Rooms)
+            {
+                if (!string.IsNullOrWhiteSpace(r.Field) && cmd.Contains(r.Field.ToLowerInvariant()))
+                {
+                    roomName = r.Field;
+                    explicitRoomMentioned = true;
+                    break;
+                }
+            }
+
+            if (!explicitRoomMentioned)
+            {
+                Console.Write("Podaj nazwę pomieszczenia dla historii (lub Enter dla '" + roomName + "'): ");
+                string? typedRoom = Console.ReadLine()?.Trim();
+                if (!string.IsNullOrWhiteSpace(typedRoom))
+                {
+                    roomName = typedRoom;
+                }
+            }
+
+            var allRecords = manager.GetRecentAverages(50);
+            var roomRecords = allRecords
+                .Where(r => r.RoomName.Equals(roomName, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+
+            Console.WriteLine($"--- Historia pomiarów/średnich dla pomieszczenia: {roomName} ---");
+            if (roomRecords.Count == 0)
+            {
+                Console.WriteLine($"[INFO] Brak zapisanych rekordów historii dla pomieszczenia '{roomName}'.");
+                return;
+            }
+
+            foreach (var rec in roomRecords)
+            {
+                Console.WriteLine($"#{rec.Id} | [{rec.SavedAt:yyyy-MM-dd HH:mm:ss}] {rec.RoomName}: {rec.AverageValue:F2}");
+            }
+        }
+
+        private static string AskForRoomName(IOT_Manager manager)
+        {
+            if (manager.Rooms.Count > 0)
+            {
+                Console.WriteLine("Dostępne pokoje: " + string.Join(", ", manager.Rooms.Select(r => r.Field)));
+            }
+
+            Console.Write("Podaj nazwę pomieszczenia: ");
+            string? input = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                Console.WriteLine("[!] Nie podano nazwy pomieszczenia.");
+                return string.Empty;
+            }
+
+            return input;
+        }
+
+        private static string? ExtractArgumentAfterPrefix(string rawInput, string[] prefixes)
+        {
+            string lower = rawInput.Trim().ToLowerInvariant();
+            foreach (var prefix in prefixes)
+            {
+                if (lower.StartsWith(prefix))
+                {
+                    string rest = rawInput.Trim().Substring(prefix.Length).Trim();
+                    if (!string.IsNullOrWhiteSpace(rest))
+                        return rest;
+                }
+            }
+            return null;
+        }
+
+        private static float ReadFloat(string prompt, float defaultValue)
+        {
+            Console.Write(prompt);
+            string? txt = Console.ReadLine()?.Trim().Replace(',', '.');
+            if (float.TryParse(txt, NumberStyles.Float, CultureInfo.InvariantCulture, out float val))
+                return val;
+            return defaultValue;
+        }
+
+        private static int ReadInt(string prompt, int defaultValue)
+        {
+            Console.Write(prompt);
+            string? txt = Console.ReadLine()?.Trim();
+            if (int.TryParse(txt, out int val))
+                return val;
+            return defaultValue;
         }
 
         private static void SeedInitialData(IOT_Manager manager)
@@ -161,13 +441,16 @@ namespace Project.ConsoleAPP
         private static void PrintHelp()
         {
             Console.WriteLine("\nDostępne frazy:");
-            Console.WriteLine("  srednia [pokoj]  - liczy i zapisuje średnią z sensorów (np. 'srednia salon')");
-            Console.WriteLine("  stale [pokoj]    - zapisuje dane stałe / progi urządzeń do bazy");
-            Console.WriteLine("  zapisz           - zapisuje dane stałe i średnie dla wszystkich pokoi");
-            Console.WriteLine("  historia         - wyświetla ostatnie zapisane średnie z bazy");
-            Console.WriteLine("  status           - wyświetla pokoje i przypisane urządzenia");
-            Console.WriteLine("  pomoc            - wyświetla tę listę");
-            Console.WriteLine("  koniec           - zamyka program");
+            Console.WriteLine("  dodaj pokoj [nazwa]      - dodaje nowe pomieszczenie (i opcjonalnie sprzęt)");
+            Console.WriteLine("  dodaj sensor [pokoj]     - dodaje sensor temperatury lub wilgotności do pokoju");
+            Console.WriteLine("  dodaj urzadzenie [pokoj] - dodaje Radiator, AirCondition, LedStrip lub Ventilation");
+            Console.WriteLine("  historia [pokoj]         - wyświetla historię dla wybranego pomieszczenia");
+            Console.WriteLine("  srednia [pokoj]          - liczy i zapisuje średnią z sensorów (np. 'srednia salon')");
+            Console.WriteLine("  stale [pokoj]            - zapisuje dane stałe / progi urządzeń do bazy");
+            Console.WriteLine("  zapisz                   - zapisuje dane stałe i średnie dla wszystkich pokoi");
+            Console.WriteLine("  status                   - wyświetla pokoje i przypisane urządzenia");
+            Console.WriteLine("  pomoc                    - wyświetla tę listę");
+            Console.WriteLine("  koniec                   - zamyka program");
         }
     }
 }

@@ -16,7 +16,7 @@ namespace Project.Data
         public string RoomName { get; set; } = string.Empty;
         public string DeviceName { get; set; } = string.Empty;
         public string DeviceType { get; set; } = string.Empty;
-        public float? MinThreshold { get; set; }
+        public float? MinThreshold { get; set; } // dzięki znakowi zapytania, mogę zapisać NULL
         public float? MaxThreshold { get; set; }
         public DateTime UpdatedAt { get; set; }
     }

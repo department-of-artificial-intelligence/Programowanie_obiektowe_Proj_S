@@ -12,19 +12,7 @@
         public override float ReadValue()
         {
             Console.WriteLine("Zczytałem warotść z Czujnika wilgoci");
-            return 21;
+            return critVal;
         }
-        /*
-        public override float ReadValue()
-        {
-            // Docelowo: pobranie świeżej wartości z warstwy komunikacji/sprzętu
-            return currentValue;
-        }
-
-        public bool IsCritical()
-        {
-            return currentValue >= critVal;
-        }
-        */
     }
 }

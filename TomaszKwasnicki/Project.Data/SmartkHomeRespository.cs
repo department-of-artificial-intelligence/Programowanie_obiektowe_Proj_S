@@ -4,13 +4,12 @@ using System.Linq;
 
 namespace Project.Data
 {
-    // Jeśli zmienisz nazwę pliku na SmartHomeRepository.cs, zmień też nazwę klasy na SmartHomeRepository
     public class SmartkHomeRespository
     {
         public SmartkHomeRespository()
         {
             using var db = new SmartHomeContext();
-            db.Database.EnsureCreated();
+            db.Database.EnsureCreated(); // Sprawdza czy tabela istnieje
         }
 
         public void AddAverage(string roomName, double averageValue)
@@ -21,8 +20,8 @@ namespace Project.Data
                 RoomName = roomName,
                 AverageValue = averageValue,
                 SavedAt = DateTime.Now
-            });
-            db.SaveChanges();
+            }); // Dodaje wiersze ODPOWIEDNIK INSERT
+            db.SaveChanges(); // Zapisuje do bazy danych
         }
 
         public void AddFixedConfigs(IEnumerable<FixedDeviceConfigRecord> records)
