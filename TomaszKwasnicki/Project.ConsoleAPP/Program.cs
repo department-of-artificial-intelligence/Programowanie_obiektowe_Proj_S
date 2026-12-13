@@ -9,7 +9,7 @@ namespace Project.ConsoleAPP
     {
         static void Main()
         {
-            Console.WriteLine("=== SYSTEM SMART HOME ===");
+            Console.WriteLine("=== IOT SYSTEM MANAGER ===");
 
             var manager = new IOT_Manager();
             SeedInitialData(manager);
@@ -52,18 +52,18 @@ namespace Project.ConsoleAPP
                 {
                     string roomName = ExtractRoomName(cmd, manager);
                     double avg = manager.SaveAverageForRoom(roomName);
-                    Console.WriteLine($"[OK] Obliczono i zapisano średnią dla pokoju '{roomName}': {avg:F2}");
+                    Console.WriteLine($"Obliczono i zapisano średnią dla pokoju '{roomName}': {avg:F2}");
                 }
                 else if (cmd.Contains("stale") || cmd.Contains("stałe") || cmd.Contains("konfiguracja"))
                 {
                     string roomName = ExtractRoomName(cmd, manager);
                     int count = manager.SaveFixedDataForRoom(roomName);
-                    Console.WriteLine($"[OK] Zapisano {count} rekordów danych stałych dla pokoju '{roomName}'.");
+                    Console.WriteLine($"Zapisano {count} rekordów danych stałych dla pokoju '{roomName}'.");
                 }
                 else if (cmd.Contains("zapisz wszystko") || cmd.Contains("zapisz") || cmd.Contains("baza"))
                 {
                     manager.SaveDataToDB();
-                    Console.WriteLine("[OK] Zapisano dane stałe oraz średnie dla wszystkich pokoi do bazy.");
+                    Console.WriteLine("Zapisano dane stałe oraz średnie dla wszystkich pokoi do bazy.");
                 }
                 else if (cmd.Contains("historia") || cmd.Contains("logi"))
                 {
@@ -96,12 +96,12 @@ namespace Project.ConsoleAPP
 
             if (string.IsNullOrWhiteSpace(roomName))
             {
-                Console.WriteLine("[!] Nazwa pomieszczenia nie może być pusta.");
+                Console.WriteLine(" Nazwa pomieszczenia nie może być pusta.");
                 return;
             }
 
             manager.AddRoom(roomName);
-            Console.WriteLine($"[OK] Pomieszczenie '{roomName}' jest gotowe w systemie.");
+            Console.WriteLine($" Pomieszczenie '{roomName}' jest gotowe w systemie.");
 
             Console.Write("Czy chcesz od razu dodać urządzenie lub sensor do tego pokoju? (t/n): ");
             string? answer = Console.ReadLine()?.Trim().ToLowerInvariant();
@@ -162,7 +162,7 @@ namespace Project.ConsoleAPP
                     CritVal = critVal
                 };
                 manager.RegisterDeviceToRoom(roomName, humSensor);
-                Console.WriteLine($"[OK] Dodano sensor wilgotności '{name}' (crit: {critVal}) do pokoju '{roomName}'.");
+                Console.WriteLine($"Dodano sensor wilgotności '{name}' (crit: {critVal}) do pokoju '{roomName}'.");
             }
             else
             {
@@ -175,7 +175,7 @@ namespace Project.ConsoleAPP
                     MaxTemp = maxTemp
                 };
                 manager.RegisterDeviceToRoom(roomName, tempSensor);
-                Console.WriteLine($"[OK] Dodano sensor temperatury '{name}' [{minTemp}..{maxTemp}] do pokoju '{roomName}'.");
+                Console.WriteLine($"Dodano sensor temperatury '{name}' [{minTemp}..{maxTemp}] do pokoju '{roomName}'.");
             }
         }
 
@@ -205,7 +205,7 @@ namespace Project.ConsoleAPP
             Console.WriteLine("  2 - AirCondition (klimatyzacja)");
             Console.WriteLine("  3 - LedStrip (taśma LED)");
             Console.WriteLine("  4 - Ventilation (wentylacja)");
-            Console.Write("Twój wybór (1-4): ");
+            Console.Write("Twój wybór (1-4), Wszystkie inne wartosci przypisują do radiatora: ");
             string? choice = Console.ReadLine()?.Trim();
 
             Console.Write("Podaj nazwę urządzenia: ");
@@ -213,6 +213,22 @@ namespace Project.ConsoleAPP
 
             switch (choice)
             {
+                case "1":
+                    {
+                        float targetTemp = ReadFloat("Podaj temperaturę docelową grzejnika (min. 5, max: 75): ", 21.5f);
+                        if (targetTemp < 5.0f || targetTemp > 75.0f)
+                        {
+                            Console.WriteLine("Temperatura docelowa w grzejnika musi mieć od 5 - 75 stopni");
+                            break;
+                        }
+
+                        var rad = new Radiator { Name = string.IsNullOrWhiteSpace(name) ? $"Grzejnik_{roomName}" : name };
+                        rad.SetTargetTemperature(targetTemp);
+
+                        manager.RegisterDeviceToRoom(roomName, rad);
+                        Console.WriteLine($"[OK] Dodano Radiator '{rad.Name}' do pokoju '{roomName}'.");
+                        break;
+                    }
                 case "2":
                     {
                         var ac = new AirCondition { Name = string.IsNullOrWhiteSpace(name) ? $"Klima_{roomName}" : name };
@@ -221,11 +237,17 @@ namespace Project.ConsoleAPP
                         if (!string.IsNullOrWhiteSpace(mode))
                             ac.SetMode(mode);
 
-                        float targetTemp = ReadFloat("Podaj temperaturę docelową (np. 21): ", 21.0f);
+                        float targetTemp = ReadFloat("Podaj temperaturę docelową (min. 16 - 30 ): ", 28.0f);
+                        if (targetTemp > 30.0f || targetTemp < 16.0f)
+                        {
+                            Console.WriteLine("Temperatura docelowa w klimatyzacji musi mieć od 16 - 30 stopni");
+                            break;
+                        }
+
                         ac.SetTargetTemperature(targetTemp);
 
                         manager.RegisterDeviceToRoom(roomName, ac);
-                        Console.WriteLine($"[OK] Dodano AirCondition '{ac.Name}' do pokoju '{roomName}'.");
+                        Console.WriteLine($"Dodano AirCondition '{ac.Name}' do pokoju '{roomName}'.");
                         break;
                     }
                 case "3":
@@ -255,12 +277,7 @@ namespace Project.ConsoleAPP
                     }
                 default:
                     {
-                        var rad = new Radiator { Name = string.IsNullOrWhiteSpace(name) ? $"Grzejnik_{roomName}" : name };
-                        float targetTemp = ReadFloat("Podaj temperaturę docelową grzejnika (np. 21.5): ", 21.5f);
-                        rad.SetTargetTemperature(targetTemp);
-
-                        manager.RegisterDeviceToRoom(roomName, rad);
-                        Console.WriteLine($"[OK] Dodano Radiator '{rad.Name}' do pokoju '{roomName}'.");
+                        Console.WriteLine("[!] Niepoprawny wybór — przerywam dodawanie urządzenia.");
                         break;
                     }
             }
@@ -300,7 +317,7 @@ namespace Project.ConsoleAPP
             Console.WriteLine($"--- Historia pomiarów/średnich dla pomieszczenia: {roomName} ---");
             if (roomRecords.Count == 0)
             {
-                Console.WriteLine($"[INFO] Brak zapisanych rekordów historii dla pomieszczenia '{roomName}'.");
+                Console.WriteLine($"Brak zapisanych rekordów historii dla pomieszczenia '{roomName}'.");
                 return;
             }
 
@@ -321,7 +338,7 @@ namespace Project.ConsoleAPP
             string? input = Console.ReadLine()?.Trim();
             if (string.IsNullOrWhiteSpace(input))
             {
-                Console.WriteLine("[!] Nie podano nazwy pomieszczenia.");
+                Console.WriteLine("Nie podano nazwy pomieszczenia.");
                 return string.Empty;
             }
 
