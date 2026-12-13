@@ -1,4 +1,5 @@
 using ProxmoxManager.Model.Interfaces;
+using ProxmoxManager.Model.Models.DTOs;
 
 namespace ProxmoxManager.Model.Models.Domain;
 public class ProxmoxNode : IResourceAllocatable,IMonitorable
@@ -53,10 +54,10 @@ public class ProxmoxNode : IResourceAllocatable,IMonitorable
     {
         Hardware.UpdateSystemInfo(kernelVersion,uptime);
     }
-    public void UpdateStoragePools(string name,string type, int totalCapacityGb, 
+    public void UpdateStoragePools(string name,string type,List<StorageContentDto> contents, int totalCapacityGb, 
         int usedCapacityGb, int availableCapacityGb, string status)
     {
-        StoragePools.ForEach(p => p.UpdateStoragePools(name,type,totalCapacityGb, usedCapacityGb, availableCapacityGb, status));
+        StoragePools.ForEach(p => p.UpdateStoragePools(name,type,contents,totalCapacityGb, usedCapacityGb, availableCapacityGb, status));
     }
     public void UpdateRootFs(int totalCapacityGb, int usedCapacityGb)
     {

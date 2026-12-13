@@ -148,6 +148,36 @@ public class ConsoleDisplayHelper
 
         AnsiConsole.Write(new Align(grid, HorizontalAlignment.Center));
     }
+
+    public static void ShowStorageContents(StoragePools storage)
+    {
+        AnsiConsole.MarkupLine($"[bold yellow]Storage Contents[/]");
+
+        if (storage.Contents.Count == 0)
+        {
+            AnsiConsole.MarkupLine($"[bold yellow]No storage contents found.[/]");
+            return;
+        }
+
+        var table = new Table();
+
+        table.AddColumn("VmId");
+        table.AddColumn("Volume ID");
+        table.AddColumn("Content Type");
+        table.AddColumn("Size GB");
+
+        foreach (var content in storage.Contents)
+        {
+            table.AddRow(
+                content.VmId?.ToString() ?? "-",
+                content.VolumeId,
+                content.ContentType,
+                content.SizeGb.ToString()
+                );
+        }
+        
+        AnsiConsole.Write(table);
+    }
     #endregion
     #region EditInstance
     public static void ShowInstanceUpdateResult(bool success, int vmId)

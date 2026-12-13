@@ -16,6 +16,8 @@ public class StorageDto
     public long? AvailableBytes { get; set; }
     [JsonPropertyName("status")]
     public string? Status { get; set; } = string.Empty;
+    [JsonPropertyName("contents")]
+    public List<StorageContentDto> Contents { get; set; } = [];
     
     public int TotalCapacityGb => (int)((TotalBytes ?? 0) / (1024 * 1024 * 1024));
     public int UsedCapacityGb => (int)((UsedBytes ?? 0) / (1024 * 1024 * 1024));

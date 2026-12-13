@@ -118,6 +118,7 @@ public class JsonImportService
             pool.UpdateStoragePools(
                 name: name,
                 type: storage.Type ?? string.Empty,
+                contents: storage.Contents,
                 totalCapacityGb: storage.TotalCapacityGb,
                 usedCapacityGb: storage.UsedCapacityGb,
                 availableCapacityGb: storage.AvailableCapacityGb,
