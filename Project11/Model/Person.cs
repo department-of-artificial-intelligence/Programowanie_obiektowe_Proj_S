@@ -57,7 +57,7 @@ namespace Project1.Model
                 _phoneNumber = value;
             }
         }
-        public Person() : this(1, "Empty", "Empty", "Empty", "Empty") { }
+        public Person() : this(0, "Empty", "Empty", "Empty", "Empty") { }
         public Person(int id, string firstName, string lastName, string email, string phoneNumber)
         {
             Id = id;

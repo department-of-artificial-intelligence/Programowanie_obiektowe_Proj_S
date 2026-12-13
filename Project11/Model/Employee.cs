@@ -12,6 +12,10 @@ namespace Project1.Model
         private string _position;
         private DateTime _hireDate;
         private decimal _salary;
+
+        public int BranchId { get; set; }
+        public Branch? Branch { get; set; }
+
         public int EmployeeNumber
         {
             get => _employeeNumber;
@@ -35,7 +39,7 @@ namespace Project1.Model
             get => _hireDate;
             set
             {
-                HireDate = value;
+                _hireDate = value;
             }
         }
         public decimal Salary
@@ -53,12 +57,13 @@ namespace Project1.Model
             HireDate = DateTime.Now;
             Salary = 1;
         }
-        public Employee(int id, string firstName, string lastName, string email, string phoneNumber, int employeeNumber, string position, DateTime hireDate, decimal salary):base(id, firstName, lastName, email, phoneNumber)
+        public Employee(string firstName, string lastName, string email, string phoneNumber, int employeeNumber, string position, DateTime hireDate, decimal salary, int branchId):base(0, firstName, lastName, email, phoneNumber)
         {
             EmployeeNumber = employeeNumber;
             Position = position;
             HireDate = hireDate;
             Salary = salary;
+            BranchId = branchId;
         }
 
     }
