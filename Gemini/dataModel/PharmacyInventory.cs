@@ -8,5 +8,7 @@
         public int Quantity { get; set; }
         public DateTime ExpiryDate { get; set; }
         public string BatchNumber { get; set; } = string.Empty;
+        public Medicine? Medicine { get; set; }
+        public Pharmacy? Pharmacy { get; set; }
     }
 }
