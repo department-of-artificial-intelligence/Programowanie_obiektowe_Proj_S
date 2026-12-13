@@ -13,6 +13,10 @@ namespace Project1.Model
         private decimal _enginePower;
         private decimal _pricePerHour;
         private CarStatus _status;
+        
+        public int BranchId { get; set; }
+        public Branch? Branch { get; set; }
+
         public int Id
         {
             get => _id;
@@ -57,17 +61,18 @@ namespace Project1.Model
                 _status = value;
             }
         }
-        public Car(int id, string model, decimal enginePower, decimal pricePerHour, CarStatus status) 
+        public Car() { }
+        public Car(string model, decimal enginePower, decimal pricePerHour, int branchId) 
         {
-            Id = id;
             Model = model;
             EnginePower = enginePower;
             PricePerHour = pricePerHour;
-            Status = status;
+            Status = CarStatus.Available;
+            BranchId = branchId;
         }
-        public void Rent() 
+        public void Rent()
         {
-            if (Status!=CarStatus.Available) throw new Exception("Car is rented.");
+            if (Status != CarStatus.Available) throw new Exception("Car is rented.");
             Status = CarStatus.Rented;
         }
         public void Return()
@@ -75,15 +80,5 @@ namespace Project1.Model
             if (Status != CarStatus.Rented) throw new InvalidOperationException("Car is not rented.");
             Status = CarStatus.Available;
         }
-        /*
-        public void DisplayInfo()
-        {
-            Console.WriteLine($"Id: {Id}");
-            Console.WriteLine($"Model: {Model}");
-            Console.WriteLine($"EnginePower: {EnginePower}");
-            Console.WriteLine($"PricePerHour: {PricePerHour}");
-            Console.WriteLine($"Status: {Status}");
-        }
-        */
     }
 }
