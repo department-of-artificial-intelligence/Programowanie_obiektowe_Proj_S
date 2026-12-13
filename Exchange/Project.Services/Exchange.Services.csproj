@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Mapster" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Exchange.DAL\Exchange.DAL.csproj" />
+    <ProjectReference Include="..\Exchange.DTO\Exchange.DTO.csproj" />
     <ProjectReference Include="..\Exchange.Model\Exchange.Model.csproj" />
   </ItemGroup>
 
