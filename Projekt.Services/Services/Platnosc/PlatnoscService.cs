@@ -1,9 +1,7 @@
-
-namespace Projekt.Services.Platnosc;
-
-using Projekt.Models;
 using Projekt.Models.Enums;
 using Projekt.Repositories.Interfaces;
+namespace Projekt.Services.Platnosc;
+using Projekt.Models;
 
 public class PlatnoscService : IPlatnoscService
 {
@@ -18,12 +16,12 @@ public class PlatnoscService : IPlatnoscService
         _lekcjaRepository = lekcjaRepository;
     }
 
-    public bool CreatePayment(Platnosc payment)
+    public async Task<bool> CreatePaymentAsync(Platnosc payment)
     {
         if (payment == null)
             return false;
 
-        var lekcja = _lekcjaRepository.GetById(payment.LekcjaId);
+        var lekcja = await _lekcjaRepository.GetByIdAsync(payment.LessonId);
 
         if (lekcja == null)
             return false;
@@ -31,90 +29,78 @@ public class PlatnoscService : IPlatnoscService
         if (payment.Amount <= 0)
             return false;
 
-        decimal remaining = GetRemainingAmount(payment.LekcjaId);
+        decimal remaining = await GetRemainingAmountAsync(payment.LessonId);
 
         if (payment.Amount > remaining)
             return false;
 
-        _platnoscRepository.AddPayment(payment);
+        await _platnoscRepository.AddPaymentAsync(payment);
 
         return true;
     }
 
-    public bool EditPaymentMethod(
+    public async Task<bool> EditPaymentMethodAsync(
         Platnosc payment,
-        TypPlatnosci paymentmethod)
+        TypPlatnosci paymentMethod)
     {
         if (payment == null)
             return false;
 
-        if (payment.PaymentStatus == StatusPlatnosci.Zrealizowana)
+        if (payment.Status == StatusPlatnosci.Zrealizowana)
             return false;
 
-        payment.PaymentMethod = paymentmethod;
+        payment.Type = paymentMethod;
 
-        return _platnoscRepository.UpdatePayment(payment);
+        return await _platnoscRepository.UpdatePaymentAsync(payment);
     }
 
-    public bool EditPaymentStatus(
+    public async Task<bool> EditPaymentStatusAsync(
         Platnosc payment,
         StatusPlatnosci status)
     {
         if (payment == null)
             return false;
 
-        if (payment.PaymentStatus == StatusPlatnosci.Zrealizowana)
+        if (payment.Status == StatusPlatnosci.Zrealizowana)
             return false;
 
-        payment.PaymentStatus = status;
+        payment.Status = status;
 
-        return _platnoscRepository.UpdatePayment(payment);
+        return await _platnoscRepository.UpdatePaymentAsync(payment);
     }
 
-    public bool EditText(Platnosc payment, string txt)
+    public Task<Platnosc?> GetPaymentByIdAsync(int id) =>
+        _platnoscRepository.GetPaymentByIdAsync(id);
+
+    public Task<List<Platnosc>> GetPaymentsByLessonIdAsync(int lekcjaId) =>
+        _platnoscRepository.GetPaymentsByLessonIdAsync(lekcjaId);
+
+    public async Task<decimal> GetTotalPaidAsync(int lekcjaId)
     {
-        if (payment == null)
-            return false;
+        var payments = await GetPaymentsByLessonIdAsync(lekcjaId);
 
-        payment.Opis = txt ?? string.Empty;
-
-        return _platnoscRepository.UpdatePayment(payment);
-    }
-
-    public Platnosc? GetPaymentById(int id)
-    {
-        return _platnoscRepository.GetPaymentById(id);
-    }
-
-    public IEnumerable<Platnosc> GetPaymentsByLessonId(int lekcjaId)
-    {
-        return _platnoscRepository.GetPaymentsByLessonId(lekcjaId);
-    }
-
-    public decimal GetTotalPaid(int lekcjaId)
-    {
-        return GetPaymentsByLessonId(lekcjaId)
-            .Where(p => p.PaymentStatus == StatusPlatnosci.Zrealizowana)
+        return payments
+            .Where(p => p.Status == StatusPlatnosci.Zrealizowana)
             .Sum(p => p.Amount);
     }
 
-    public decimal GetRemainingAmount(int lekcjaId)
+    public async Task<decimal> GetRemainingAmountAsync(int lekcjaId)
     {
-        var lekcja = _lekcjaRepository.GetById(lekcjaId);
+        var lekcja = await _lekcjaRepository.GetByIdAsync(lekcjaId);
 
         if (lekcja == null)
             return 0;
 
-        return Math.Max(0, lekcja.Cost - GetTotalPaid(lekcjaId));
+        return Math.Max(0, lekcja.Cost - await GetTotalPaidAsync(lekcjaId));
     }
 
-    public bool IsLessonPaid(int lekcjaId)
+    public async Task<bool> IsLessonPaidAsync(int lekcjaId)
     {
-        var lekcja = _lekcjaRepository.GetById(lekcjaId);
+        var lekcja = await _lekcjaRepository.GetByIdAsync(lekcjaId);
 
         if (lekcja == null)
             return false;
 
-        return GetRemainingAmount(lekcjaId) == 0;
+        return await GetRemainingAmountAsync(lekcjaId) == 0;
     }
 }

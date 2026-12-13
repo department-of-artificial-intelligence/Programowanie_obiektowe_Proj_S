@@ -5,11 +5,12 @@ namespace Projekt.Repositories.Interfaces;
 
 public interface ILekcjaRepository
 {
-    bool Add(Lekcja lekcja);
-    bool Delete(Lekcja lekcje);
-    bool Delete(int id);
-    Lekcja? GetById(int id);
-    Lekcja? GetByDate(DateTime date);
-    List<Lekcja> GetAll();
-    IEnumerable<Lekcja> GetWithStatus(StatusLekcji status);
+    Task<bool> AddAsync(Lekcja lekcja);
+    Task<bool> DeleteAsync(Lekcja lekcja);
+    Task<bool> DeleteAsync(int id);
+    Task<Lekcja?> GetByIdAsync(int id);
+    Task<Lekcja?> GetByDateAsync(DateTime date);
+    Task<List<Lekcja>> GetAllAsync();
+    Task<List<Lekcja>> GetWithStatusAsync(StatusLekcji status);
+    Task SaveAsync();
 }

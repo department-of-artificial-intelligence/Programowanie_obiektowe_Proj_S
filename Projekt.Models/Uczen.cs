@@ -9,9 +9,11 @@ public class Uczen : Osoba
     public PoziomNauczania PoziomNauczania {get; set;}
     public List<Ocena> Oceny {get; private set;} = new();
 
-    public Uczen(string name, string surname, string email, PoziomNauczania poziom, List<Ocena> oceny): base(NastepneId++, name, surname, email)
+    public Uczen(string name, string surname, string email, PoziomNauczania poziom, List<Ocena> oceny): base(name, surname, email)
     {
         PoziomNauczania = poziom;
         Oceny = oceny;
     }
+
+    private Uczen(){}
 }

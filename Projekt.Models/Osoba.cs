@@ -7,11 +7,12 @@ public abstract class Osoba
     public string Surname { get; protected set;}
     public string Email { get; protected set;}
 
-    protected Osoba(int id, string name, string surname, string email)
+    protected Osoba(string name, string surname, string email)
     {
-        Id = id;
         Name = name;
         Surname = surname;
         Email = email;
     }
+
+    protected Osoba(){}
 }

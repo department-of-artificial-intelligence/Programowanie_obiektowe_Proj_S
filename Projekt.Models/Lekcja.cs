@@ -8,7 +8,6 @@ public class Lekcja
     public List<Uczen> Students { get; set;} = new();
     public List<Platnosc> Payments {get; set;} = new();
 
-    private static int NextId {get; set;} = 1;
     public int Id{ get; set;}
     public DateTime StartDate {get; private set;}
     public int TimeInMinutes { get; set;}
@@ -24,7 +23,6 @@ public class Lekcja
         {
             throw new ArgumentException("Liczba uczniow musi byc wieksza od 0!");
         }
-        Id = NextId++;
         StartDate = date;
         TimeInMinutes = time;
         Status = status;
@@ -33,4 +31,6 @@ public class Lekcja
         Students = students;
         Subject = subject;
     }
+
+    private Lekcja(){}
 }

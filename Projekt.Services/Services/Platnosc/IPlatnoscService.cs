@@ -1,20 +1,18 @@
 namespace Projekt.Services.Platnosc;
-
-using Projekt.Models;
 using Projekt.Models.Enums;
+using Projekt.Models;
 
 public interface IPlatnoscService
 {
-    bool CreatePayment(Platnosc payment);
+    Task<bool> CreatePaymentAsync(Platnosc payment);
 
-    bool EditPaymentMethod(Platnosc payment, TypPlatnosci paymentmethod);
-    bool EditPaymentStatus(Platnosc payment, StatusPlatnosci status);
-    bool EditText(Platnosc payment, string txt);
+    Task<bool> EditPaymentMethodAsync(Platnosc payment, TypPlatnosci paymentMethod);
+    Task<bool> EditPaymentStatusAsync(Platnosc payment, StatusPlatnosci status);
 
-    Platnosc? GetPaymentById(int id);
-    IEnumerable<Platnosc> GetPaymentsByLessonId(int lekcjaId);
+    Task<Platnosc?> GetPaymentByIdAsync(int id);
+    Task<List<Platnosc>> GetPaymentsByLessonIdAsync(int lekcjaId);
 
-    decimal GetTotalPaid(int lekcjaId);
-    decimal GetRemainingAmount(int lekcjaId);
-    bool IsLessonPaid(int lekcjaId);
+    Task<decimal> GetTotalPaidAsync(int lekcjaId);
+    Task<decimal> GetRemainingAmountAsync(int lekcjaId);
+    Task<bool> IsLessonPaidAsync(int lekcjaId);
 }

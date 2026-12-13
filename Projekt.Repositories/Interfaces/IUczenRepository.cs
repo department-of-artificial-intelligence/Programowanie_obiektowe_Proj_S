@@ -5,11 +5,12 @@ namespace Projekt.Repositories.Interfaces;
 
 public interface IUczenRepository
 {
-    bool Add(Uczen uczen);
-    bool Delete(Uczen uczen);
-    bool Delete(int id);
-    Uczen? GetById(int id);
-    Uczen? Get(string fname, string lname);
-    List<Uczen> GetAll();
-    IEnumerable<Uczen> GetByStudyLevel(PoziomNauczania level);
+    Task<bool> AddAsync(Uczen uczen);
+    Task<bool> DeleteAsync(Uczen uczen);
+    Task<bool> DeleteAsync(int id);
+    Task<Uczen?> GetByIdAsync(int id);
+    Task<Uczen?> GetAsync(string fname, string lname);
+    Task<List<Uczen>> GetAllAsync();
+    Task<List<Uczen>> GetByStudyLevelAsync(PoziomNauczania level);
+    Task SaveAsync();
 }

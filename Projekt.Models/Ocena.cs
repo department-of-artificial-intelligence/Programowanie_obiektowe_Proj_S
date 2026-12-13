@@ -19,4 +19,6 @@ public class Ocena
         NumericGrade = grade;
         Descripiton = description;
     }
+
+    private Ocena(){}
 }

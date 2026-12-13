@@ -1,394 +1,214 @@
+using Microsoft.EntityFrameworkCore;
 using Projekt.Models;
 using Projekt.Models.Enums;
-using Projekt.Repositories.InMemory;
-using Projekt.Services.Korepetytor;
+using Projekt.Repositories.Data;
+using Projekt.Repositories.Ef;
 using Projekt.Services.Lekcja;
 using Projekt.Services.Platnosc;
 using Projekt.Services.Uczen;
 
-namespace Projekt.ConsoleUI;
+var options = new DbContextOptionsBuilder<AppDbContext>()
+    .UseSqlite("Data Source=projekt.db")
+    .Options;
 
-public class Program
+await using var db = new AppDbContext(options);
+await db.Database.MigrateAsync(); // creates the database if needed
+
+var students = new EfUczenRepository(db);
+var tutors = new EfKorepetytorRepository(db);
+var lessons = new EfLekcjaRepository(db);
+var payments = new EfPlatnoscRepository(db);
+
+var studentService = new UczenService();
+var lessonService = new LekcjaService();
+var paymentService = new PlatnoscService(payments, lessons);
+
+while (true)
 {
-    private static int _passed;
-    private static int _failed;
+    Console.WriteLine("""
 
-    public static void Main()
+        1. Add subject       6. Change lesson cost
+        2. Add tutor         7. Change lesson status
+        3. Add student       8. Add payment
+        4. Add grade         9. Show everything
+        5. Add lesson       10. Delete student
+                             0. Exit
+        """);
+
+    var choice = Ask("Choice");
+    if (choice == "0") break;
+
+    try
     {
-        TestModels();
-        TestRepositories();
-        TestServices();
-
-        Console.WriteLine();
-        Console.WriteLine($"Tests passed: {_passed}");
-        Console.WriteLine($"Tests failed: {_failed}");
-
-        if (_failed > 0)
+        switch (choice)
         {
-            Environment.ExitCode = 1;
+            case "1": await AddSubject(); break;
+            case "2": await AddTutor(); break;
+            case "3": await AddStudent(); break;
+            case "4": await AddGrade(); break;
+            case "5": await AddLesson(); break;
+            case "6": await ChangeCost(); break;
+            case "7": await ChangeStatus(); break;
+            case "8": await AddPayment(); break;
+            case "9": await ShowAll(); break;
+            case "10":
+                Report(await students.DeleteAsync(AskInt("Student ID")));
+                break;
+            default: Console.WriteLine("Unknown option."); break;
         }
     }
-
-    private static void TestModels()
+    catch (Exception ex)
     {
-        Run("Ocena stores valid grade", () =>
-        {
-            var grade = new Ocena(4.5, "Dobry wynik");
-            Check(grade.NumericGrade == 4.5);
-            Check(grade.Descripiton == "Dobry wynik");
-        });
-
-        Run("Ocena normalizes invalid grade", () =>
-        {
-            var grade = new Ocena(0, "");
-            Check(grade.NumericGrade == 2);
-            Check(grade.Descripiton == string.Empty);
-        });
-
-        Run("Uczen initializes inherited person data", () =>
-        {
-            var student = CreateStudent();
-            Check(!string.IsNullOrWhiteSpace(student.Name));
-            Check(student.Name == "Jan");
-            Check(student.Surname == "Kowalski");
-            Check(student.Email == "jan@example.com");
-            Check(student.PoziomNauczania == PoziomNauczania.Podstawowy);
-            Check(student.Id > 0);
-        });
-
-        Run("Korepetytor initializes availability and rate", () =>
-        {
-            var tutor = CreateTutor();
-            Check(tutor.Name == "Anna");
-            Check(tutor.HourlyRate == 80);
-            Check(tutor.AvailableDates.Count == 0);
-        });
-
-        Run("Przedmiot initializes data", () =>
-        {
-            var subject = new Przedmiot("Matematyka", PoziomNauczania.Wyzszy);
-            Check(subject.Name == "Matematyka");
-            Check(subject.Level == PoziomNauczania.Wyzszy);
-            Check(subject.Id > 0);
-        });
-
-        Run("TerminDostepnosci validates hours", () =>
-        {
-            var term = new TerminDostepnosci(DayOfWeek.Monday, TimeSpan.FromHours(9), TimeSpan.FromHours(11));
-            Check(term.Day == DayOfWeek.Monday);
-            Check(term.From == TimeSpan.FromHours(9));
-            Check(term.To == TimeSpan.FromHours(11));
-
-            try
-            {
-                _ = new TerminDostepnosci(DayOfWeek.Monday, TimeSpan.FromHours(11), TimeSpan.FromHours(9));
-                throw new Exception("Invalid availability should throw");
-            }
-            catch (ArgumentException)
-            {
-            }
-        });
-
-        Run("Lekcja initializes linked data", () =>
-        {
-            var tutor = CreateTutor();
-            var subject = new Przedmiot("Fizyka", PoziomNauczania.PonadPodstawowy);
-            var student = CreateStudent();
-            var lesson = new Lekcja(
-                new DateTime(2026, 12, 1, 10, 0, 0),
-                60,
-                StatusLekcji.Zaplanowana,
-                120,
-                tutor,
-                subject,
-                new List<Uczen> { student });
-
-            Check(lesson.Id > 0);
-            Check(lesson.TimeInMinutes == 60);
-            Check(lesson.Status == StatusLekcji.Zaplanowana);
-            Check(lesson.Cost == 120);
-            Check(lesson.Tutor == tutor);
-            Check(lesson.Subject == subject);
-            Check(lesson.Students.Contains(student));
-        });
-
-        Run("Lekcja requires at least one student", () =>
-        {
-            try
-            {
-                _ = new Lekcja(
-                    DateTime.Now,
-                    60,
-                    StatusLekcji.Zaplanowana,
-                    100,
-                    CreateTutor(),
-                    new Przedmiot("Matematyka", PoziomNauczania.Podstawowy),
-                    new List<Uczen>());
-                throw new Exception("Lekcja without students should throw");
-            }
-            catch (ArgumentException)
-            {
-            }
-        });
-
-        Run("Platnosc initializes and validates amount", () =>
-        {
-            var lesson = CreateLesson();
-            var payment = new Platnosc(TypPlatnosci.BLIK, 50, lesson, "Zaliczka");
-
-            Check(payment.Id > 0);
-            Check(payment.Amount == 50);
-            Check(payment.Lekcja == lesson);
-            Check(payment.LekcjaId == lesson.Id);
-            Check(payment.PaymentStatus == StatusPlatnosci.Oczekujaca);
-            Check(payment.Opis == "Zaliczka");
-
-            try
-            {
-                _ = new Platnosc(TypPlatnosci.Gotowka, 0, lesson);
-                throw new Exception("Non-positive payment should throw");
-            }
-            catch (ArgumentException)
-            {
-            }
-        });
-
-        Run("All enum values are defined", () =>
-        {
-            foreach (PoziomNauczania level in Enum.GetValues<PoziomNauczania>())
-                Check(Enum.IsDefined(level));
-            foreach (StatusLekcji status in Enum.GetValues<StatusLekcji>())
-                Check(Enum.IsDefined(status));
-            foreach (StatusPlatnosci status in Enum.GetValues<StatusPlatnosci>())
-                Check(Enum.IsDefined(status));
-            foreach (TypPlatnosci method in Enum.GetValues<TypPlatnosci>())
-                Check(Enum.IsDefined(method));
-        });
-    }
-
-    private static void TestRepositories()
-    {
-        Run("UczenRepository add, find and delete", () =>
-        {
-            var repository = new UczenRepository();
-            var student = CreateStudent();
-
-            Check(repository.Add(student));
-            Check(repository.GetById(student.Id) == student);
-            Check(repository.Get("Jan", "Kowalski") == student);
-            Check(repository.GetAll().Count == 1);
-            Check(repository.GetByStudyLevel(PoziomNauczania.Podstawowy).Contains(student));
-            Check(repository.Delete(student.Id));
-            Check(repository.GetById(student.Id) == null);
-        });
-
-        Run("KorepetytorRepository add, find and delete", () =>
-        {
-            var repository = new KorepetytorRepository();
-            var tutor = CreateTutor();
-
-            Check(repository.Add(tutor));
-            Check(repository.GetById(tutor.Id) == tutor);
-            Check(repository.GetAll().Contains(tutor));
-            Check(repository.Delete(tutor));
-            Check(repository.GetById(tutor.Id) == null);
-        });
-
-        Run("LekcjaRepository add, find and filter", () =>
-        {
-            var repository = new LekcjaRepository();
-            var lesson = CreateLesson();
-
-            Check(repository.Add(lesson));
-            Check(repository.GetById(lesson.Id) == lesson);
-            Check(repository.GetByDate(lesson.StartDate) == lesson);
-            Check(repository.GetAll().Contains(lesson));
-            Check(repository.GetWithStatus(StatusLekcji.Zaplanowana).Contains(lesson));
-            Check(repository.Delete(lesson));
-            Check(repository.GetById(lesson.Id) == null);
-        });
-
-        Run("PlatnoscRepository add, find and update", () =>
-        {
-            var repository = new PlatnoscRepository();
-            var lesson = CreateLesson();
-            var payment = new Platnosc(TypPlatnosci.Karta, 60, lesson);
-
-            repository.AddPayment(payment);
-            Check(repository.GetPaymentById(payment.Id) == payment);
-            Check(repository.GetAllPayments().Contains(payment));
-            Check(repository.GetPaymentsByLessonId(lesson.Id).Contains(payment));
-            payment.PaymentStatus = StatusPlatnosci.Zrealizowana;
-            Check(repository.UpdatePayment(payment));
-        });
-    }
-
-    private static void TestServices()
-    {
-        Run("UczenService grades and average", () =>
-        {
-            var student = CreateStudent();
-            var service = new UczenService();
-            var grade = new Ocena(5, "Swietnie");
-
-            service.AddGrade(student, grade);
-            Check(student.Oceny.Contains(grade));
-            service.RemoveGrade(student, grade);
-            Check(!student.Oceny.Contains(grade));
-        });
-
-        Run("UczenMapper maps students and grades", () =>
-        {
-            var student = CreateStudent();
-            var dto = UczenMapper.ToDto(student);
-
-            Check(dto.Id == student.Id);
-            Check(dto.Name == student.Name);
-            Check(dto.Surname == student.Surname);
-            Check(dto.Email == student.Email);
-            Check(dto.PoziomNauczania == student.PoziomNauczania);
-            Check(dto.Oceny.Count == 1);
-            Check(dto.Oceny[0].NumericGrade == student.Oceny[0].NumericGrade);
-            Check(dto.Oceny[0].Description == student.Oceny[0].Descripiton);
-
-            var createDto = new CreateUczenDto(
-                "Maria",
-                "Nowak",
-                "maria@example.com",
-                PoziomNauczania.Wyzszy,
-                new List<OcenaDto> { new(5, "Swietnie") });
-            var mappedStudent = UczenMapper.ToEntity(createDto);
-
-            Check(mappedStudent.Name == createDto.Name);
-            Check(mappedStudent.Surname == createDto.Surname);
-            Check(mappedStudent.Email == createDto.Email);
-            Check(mappedStudent.PoziomNauczania == createDto.PoziomNauczania);
-            Check(mappedStudent.Oceny.Count == 1);
-            Check(mappedStudent.Oceny[0].NumericGrade == createDto.Oceny[0].NumericGrade);
-            Check(mappedStudent.Oceny[0].Descripiton == createDto.Oceny[0].Description);
-        });
-
-        Run("KorepetytorService availability", () =>
-        {
-            var tutor = CreateTutor();
-            var service = new KorepetytorService();
-            var term = new TerminDostepnosci(DayOfWeek.Tuesday, TimeSpan.FromHours(12), TimeSpan.FromHours(14));
-
-            Check(service.AddDate(tutor, term));
-            Check(tutor.AvailableDates.Contains(term));
-            Check(service.RemoveDate(tutor, term));
-            Check(!tutor.AvailableDates.Contains(term));
-        });
-
-        Run("LekcjaService updates lesson", () =>
-        {
-            var lesson = CreateLesson();
-            var service = new LekcjaService();
-            var extraStudent = new Uczen("Maria", "Nowak", "maria@example.com", PoziomNauczania.Wyzszy, new List<Ocena>());
-
-            Check(service.AddStudent(lesson, extraStudent));
-            Check(lesson.Students.Contains(extraStudent));
-            Check(service.ChangeCost(lesson, 150));
-            Check(lesson.Cost == 150);
-            Check(service.ChangeStatus(lesson, StatusLekcji.Zakonczona));
-            Check(lesson.Status == StatusLekcji.Zakonczona);
-            Check(service.RemoveStudent(lesson, extraStudent));
-            Check(!lesson.Students.Contains(extraStudent));
-        });
-
-        Run("PlatnoscService creates and calculates payment", () =>
-        {
-            var lesson = CreateLesson();
-            var lessonRepository = new LekcjaRepository();
-            lessonRepository.Add(lesson);
-            var paymentRepository = new PlatnoscRepository();
-            var service = new PlatnoscService(paymentRepository, lessonRepository);
-            var payment = new Platnosc(TypPlatnosci.Przelew, 40, lesson);
-
-            Check(service.CreatePayment(payment));
-            Check(service.GetPaymentById(payment.Id) == payment);
-            Check(service.GetPaymentsByLessonId(lesson.Id).Contains(payment));
-            Check(service.GetRemainingAmount(lesson.Id) == 120);
-            Check(!service.IsLessonPaid(lesson.Id));
-
-            Check(service.EditPaymentMethod(payment, TypPlatnosci.BLIK));
-            Check(payment.PaymentMethod == TypPlatnosci.BLIK);
-            Check(service.EditPaymentStatus(payment, StatusPlatnosci.Zrealizowana));
-            Check(service.GetTotalPaid(lesson.Id) == 40);
-            Check(service.GetRemainingAmount(lesson.Id) == 80);
-            Check(service.EditText(payment, "Zaplacono"));
-            Check(payment.Opis == "Zaplacono");
-            
-
-            Check(!service.CreatePayment(new Platnosc(TypPlatnosci.Gotowka, 81, lesson)));
-        });
-
-        Run("PlatnoscService rejects overpayment and completed payment changes", () =>
-        {
-            var lesson = CreateLesson();
-            var lessonRepository = new LekcjaRepository();
-            lessonRepository.Add(lesson);
-            var paymentRepository = new PlatnoscRepository();
-            var service = new PlatnoscService(paymentRepository, lessonRepository);
-            var payment = new Platnosc(TypPlatnosci.Przelew, 120, lesson);
-
-            payment.PaymentStatus = StatusPlatnosci.Zrealizowana;
-            paymentRepository.AddPayment(payment);
-            Check(!service.EditPaymentStatus(payment, StatusPlatnosci.Anulowana));
-            Check(!service.EditPaymentMethod(payment, TypPlatnosci.Karta));
-            Check(!service.CreatePayment(new Platnosc(TypPlatnosci.Gotowka, 1, lesson)));
-        });
-    }
-
-    private static Uczen CreateStudent()
-    {
-        return new Uczen(
-            "Jan",
-            "Kowalski",
-            "jan@example.com",
-            PoziomNauczania.Podstawowy,
-            new List<Ocena> { new(4, "Dobry wynik") });
-    }
-
-    private static Korepetytor CreateTutor()
-    {
-        return new Korepetytor("Anna", "Lewandowska", "anna@example.com", 80);
-    }
-
-    private static Lekcja CreateLesson()
-    {
-        return new Lekcja(
-            new DateTime(2026, 12, 1, 10, 0, 0),
-            60,
-            StatusLekcji.Zaplanowana,
-            120,
-            CreateTutor(),
-            new Przedmiot("Matematyka", PoziomNauczania.Podstawowy),
-            new List<Uczen> { CreateStudent() });
-    }
-
-    private static void Run(string name, Action test)
-    {
-        try
-        {
-            test();
-            _passed++;
-            Console.WriteLine($"PASS: {name}");
-        }
-        catch (Exception exception)
-        {
-            _failed++;
-            Console.WriteLine($"FAIL: {name}");
-            Console.WriteLine($"      {exception.Message}");
-        }
-    }
-
-    private static void Check(bool condition)
-    {
-        if (!condition)
-        {
-            throw new Exception("Check failed.");
-        }
+        Console.WriteLine($"Error: {ex.InnerException?.Message ?? ex.Message}");
+        db.ChangeTracker.Clear(); // drop unsaved changes
     }
 }
 
+async Task AddSubject()
+{
+    var subject = new Przedmiot(Ask("Subject name"), AskEnum<PoziomNauczania>("Level"));
+    db.Przedmioty.Add(subject);
+    await db.SaveChangesAsync();
+    Console.WriteLine($"Added subject with ID {subject.Id}");
+}
+
+async Task AddTutor()
+{
+    var subject = await db.Przedmioty.FindAsync(AskInt("Subject ID"));
+    if (subject == null) { Console.WriteLine("Subject not found."); return; }
+
+    var tutor = new Korepetytor(Ask("Name"), Ask("Surname"), Ask("Email"),
+        AskDecimal("Hourly rate"), subject);
+    await tutors.AddAsync(tutor);
+    Console.WriteLine($"Added tutor with ID {tutor.Id}");
+}
+
+async Task AddStudent()
+{
+    var student = new Uczen(Ask("Name"), Ask("Surname"), Ask("Email"),
+        AskEnum<PoziomNauczania>("Level"), new List<Ocena>());
+    await students.AddAsync(student);
+    Console.WriteLine($"Added student with ID {student.Id}");
+}
+
+async Task AddGrade()
+{
+    var student = await students.GetByIdAsync(AskInt("Student ID"));
+    if (student == null) { Console.WriteLine("Student not found."); return; }
+
+    var grade = new Ocena((double)AskDecimal("Grade (1-5)"), Ask("Description"));
+    studentService.AddGrade(student, grade);
+    await students.SaveAsync();
+    Console.WriteLine("Grade added.");
+}
+
+async Task AddLesson()
+{
+    var tutor = await tutors.GetByIdAsync(AskInt("Tutor ID"));
+    if (tutor == null) { Console.WriteLine("Tutor not found."); return; }
+
+    var student = await students.GetByIdAsync(AskInt("Student ID"));
+    if (student == null) { Console.WriteLine("Student not found."); return; }
+
+    var minutes = AskInt("Length in minutes");
+    var cost = Math.Round(tutor.HourlyRate * minutes / 60, 2);
+
+    var lesson = new Lekcja(DateTime.Now, minutes, default, cost, tutor,
+        tutor.Przedmiot, new List<Uczen> { student });
+    await lessons.AddAsync(lesson);
+    Console.WriteLine($"Added lesson with ID {lesson.Id}, cost {lesson.Cost}");
+}
+
+async Task ChangeCost()
+{
+    var lesson = await lessons.GetByIdAsync(AskInt("Lesson ID"));
+    if (lesson == null) { Console.WriteLine("Lesson not found."); return; }
+
+    var ok = lessonService.ChangeCost(lesson, AskDecimal("New cost"));
+    if (ok) await lessons.SaveAsync();
+    Report(ok);
+}
+
+async Task ChangeStatus()
+{
+    var lesson = await lessons.GetByIdAsync(AskInt("Lesson ID"));
+    if (lesson == null) { Console.WriteLine("Lesson not found."); return; }
+
+    var ok = lessonService.ChangeStatus(lesson, AskEnum<StatusLekcji>("New status"));
+    if (ok) await lessons.SaveAsync();
+    Report(ok);
+}
+
+async Task AddPayment()
+{
+    var payment = new Platnosc
+    {
+        LessonId = AskInt("Lesson ID"),
+        Amount = AskDecimal("Amount"),
+        Date = DateTime.Now,
+        Type = AskEnum<TypPlatnosci>("Type"),
+        Status = AskEnum<StatusPlatnosci>("Status")
+    };
+    Report(await paymentService.CreatePaymentAsync(payment));
+}
+
+async Task ShowAll()
+{
+    Console.WriteLine("\nSubjects:");
+    foreach (var p in await db.Przedmioty.ToListAsync())
+        Console.WriteLine($"  [{p.Id}] {p.Name} ({p.Level})");
+
+    Console.WriteLine("Tutors:");
+    foreach (var t in await tutors.GetAllAsync())
+        Console.WriteLine($"  [{t.Id}] {t.Name} {t.Surname}, {t.Przedmiot.Name}, {t.HourlyRate}/h");
+
+    Console.WriteLine("Students:");
+    foreach (var s in await students.GetAllAsync())
+        Console.WriteLine($"  [{s.Id}] {s.Name} {s.Surname}, {s.PoziomNauczania}, " +
+            $"grades: {string.Join(", ", s.Oceny.Select(o => o.NumericGrade))}");
+
+    Console.WriteLine("Lessons:");
+    foreach (var l in await lessons.GetAllAsync())
+    {
+        var paid = await paymentService.GetTotalPaidAsync(l.Id);
+        Console.WriteLine($"  [{l.Id}] {l.Subject.Name} with {l.Tutor.Surname}, " +
+            $"{l.Status}, cost {l.Cost}, paid {paid}, " +
+            $"students: {string.Join(", ", l.Students.Select(s => s.Surname))}");
+    }
+}
+
+static string Ask(string label)
+{
+    Console.Write($"{label}: ");
+    return Console.ReadLine()?.Trim() ?? "";
+}
+
+static int AskInt(string label)
+{
+    int value;
+    while (!int.TryParse(Ask(label), out value))
+        Console.WriteLine("Enter a whole number.");
+    return value;
+}
+
+static decimal AskDecimal(string label)
+{
+    decimal value;
+    while (!decimal.TryParse(Ask(label), out value))
+        Console.WriteLine("Enter a number.");
+    return value;
+}
+
+static T AskEnum<T>(string label) where T : struct, Enum
+{
+    var values = Enum.GetValues<T>();
+    for (var i = 0; i < values.Length; i++)
+        Console.WriteLine($"  {i + 1}. {values[i]}");
+
+    int number;
+    do number = AskInt(label);
+    while (number < 1 || number > values.Length);
+    return values[number - 1];
+}
+
+static void Report(bool ok) => Console.WriteLine(ok ? "Done." : "Operation failed.");

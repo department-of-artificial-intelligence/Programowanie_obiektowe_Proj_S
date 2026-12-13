@@ -1,25 +1,28 @@
-namespace Projekt.Services.Korepetytor;
 using Projekt.Models;
+using Projekt.Repositories.Data;
 
-public class KorepetytorService : IKorepetytorService
+namespace Projekt.Services.Korepetytor;
+
+public class KorepetytorService(AppDbContext db) : IKorepetytorService
 {
-    public bool AddDate(Korepetytor korepetytor, TerminDostepnosci date)
+    public async Task<bool> AddDateAsync(int tutorId, TerminDostepnosci date)
     {
-        if(date != null)
-        {
-            korepetytor.AvailableDates.Add(date);
-            return true;
-        }
-        return false;
+        var tutor = await db.Korepetytorzy.FindAsync(tutorId);
+        if(tutor is null) return false;
+
+        tutor.AvailableDates.Add(date);
+        await db.SaveChangesAsync();
+        return true;
     }
 
-    public bool RemoveDate(Korepetytor korepetytor, TerminDostepnosci date)
+    public async Task<bool> RemoveDateAsync(int tutorId, TerminDostepnosci date)
     {
-        if(date != null && korepetytor.AvailableDates.Contains(date))
-        {
-            korepetytor.AvailableDates.Remove(date);
-            return true;
-        }
-        return false;
+        var tutor = await db.Korepetytorzy.FindAsync(tutorId);
+        var existing = tutor?.AvailableDates.FirstOrDefault(d => d.Day == date.Day && d.From == date.From && d.To == date.To);
+        if(existing is null) return false;
+
+        tutor!.AvailableDates.Remove(existing);
+        await db.SaveChangesAsync();
+        return true;
     }
 }

@@ -3,6 +3,6 @@ using Projekt.Models;
 
 public interface IKorepetytorService
 {
-    bool AddDate(Korepetytor korepetytor, TerminDostepnosci date);
-    bool RemoveDate(Korepetytor korepetytor, TerminDostepnosci date);
+    Task<bool> AddDateAsync(int tutorId, TerminDostepnosci date);
+    Task<bool> RemoveDateAsync(int tutorId, TerminDostepnosci date);
 }
