@@ -1,4 +1,6 @@
-﻿using Shelter.Model.DataModels;
+﻿using Shelter.DTO;
+using Shelter.Interfaces;
+using Shelter.Model.DataModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,51 +9,63 @@ using System.Threading.Tasks;
 
 namespace Shelter.Services
 {
-    public class AnimalStatisticsService
+    public class AnimalStatisticsService : IAnimalStatisticsService
     {
+        private readonly IAnimalRepository Repository;
+        public AnimalStatisticsService(IAnimalRepository repository)
+        {
+            Repository = repository;
+        }
         // Liczba wszystkich zwierząt
-        public int GetTotalAnimals(IEnumerable<Animal> animals){
-            return animals.Count();
+        public int GetTotalAnimals(){
+            return Repository.GetAll().Count();
         }
-
-        // Liczba psów
-        public int GetDogsCount(IEnumerable<Animal> animals){
-            return animals.Count(a => a is Dog);
+        // Statystyki według schronisk
+        public IEnumerable<ShelterStatistics> GetStatisticsByShelter()
+        {
+            return Repository.GetAll()
+                .GroupBy(a => a.CurrentShelter?.Name ?? "Brak schroniska")
+                .Select(g => new ShelterStatistics(
+                    g.Key,
+                    g.Count(),
+                    g.Count(a => a is Dog),
+                    g.Count(a => a is Cat),
+                    g.Average(a => a.Age)
+                ))
+                .ToList();
         }
-
-        // Liczba kotów
-        public int GetCatsCount(IEnumerable<Animal> animals){
-            return animals.Count(a => a is Cat);
+        // Statystyki według gatunku
+        public IEnumerable<SpeciesStatistics> GetStatisticsBySpecies()
+        {
+            return Repository.GetAll()
+                .GroupBy(a => a.Species)
+                .Select(g => new SpeciesStatistics(
+                    g.Key,
+                    g.Count(),
+                    g.Average(a => a.Age)
+                ))
+                .ToList();
         }
-
-        // Średni wiek zwierząt
-        public double GetAverageAge(IEnumerable<Animal> animals){
-            var list = animals.ToList();
-
-            if (!list.Any())
-                return 0;
-
-            return list.Average(a => a.Age);
+        // Statystyki według przedziałów wiekowych
+        public IEnumerable<AgeGroupStatistics> GetStatisticsByAge()
+        {
+            return Repository.GetAll()
+                .GroupBy(a =>
+                    a.Age < 2 ? "Młode (0-1)" :
+                    a.Age < 7 ? "Dorosłe (2-6)" :
+                    "Starsze (7+)")
+                .Select(g => new AgeGroupStatistics(
+                    g.Key,
+                    g.Count()
+                ))
+                .ToList();
         }
-
-        // Najstarsze zwierzę
-        public Animal? GetOldestAnimal(IEnumerable<Animal> animals){
-            return animals.OrderByDescending(a => a.Age).FirstOrDefault();
-        }
-
-        // Zwierzęta starsze niż podany wiek
-        public IEnumerable<Animal> GetAnimalsOlderThan(IEnumerable<Animal> animals, int age){
-            return animals.Where(a => a.Age > age);
-        }
-
-        // Sortowanie zwierząt według wagi
-        public IEnumerable<Animal> SortByWeight(IEnumerable<Animal> animals){
-            return animals.OrderBy(a => a.Weight);
-        }
-
-        // Lista samych imion zwierząt
-        public IEnumerable<string> GetAnimalNames(IEnumerable<Animal> animals){
-            return animals.Select(a => a.Name);
+        // Schronisko z największą liczbą zwierząt
+        public ShelterStatistics? GetMostPopulatedShelter()
+        {
+            return GetStatisticsByShelter()
+                .OrderByDescending(s => s.TotalAnimals)
+                .FirstOrDefault();
         }
     }
 }

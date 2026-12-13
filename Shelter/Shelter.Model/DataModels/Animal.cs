@@ -14,8 +14,7 @@ namespace Shelter.Model.DataModels
         public int Age { get; set; }
         public double Weight { get; set; }
         public AnimalShelter? CurrentShelter { get; internal set; }
-        protected Animal(int id, string name, int age, double weight){
-            Id = id;
+        protected Animal(string name, int age, double weight){
             Name = name;
             Age = age;
             Weight = weight;

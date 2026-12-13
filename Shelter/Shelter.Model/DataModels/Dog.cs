@@ -9,7 +9,7 @@ namespace Shelter.Model.DataModels
     public class Dog : Animal
     {
         public string Breed { get; set; }
-        public Dog(int id, string name, int age, double weight, string breed) : base(id, name, age, weight)
+        public Dog(string name, int age, double weight, string breed) : base(name, age, weight)
         {
             Breed = breed;
         }

@@ -4,6 +4,9 @@ namespace Shelter.Interfaces
 {
     public interface IAnimalRepository
     {
-        void Save(Animal animal);
+        IEnumerable<Animal> GetAll();
+        Animal? GetById(int id);
+        void Add(Animal animal);
+        void Remove(int id);
     }
 }

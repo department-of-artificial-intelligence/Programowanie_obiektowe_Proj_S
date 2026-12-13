@@ -10,7 +10,7 @@ namespace Shelter.Model.DataModels
     public class Cat : Animal
     {
         public string Breed { get; set; }
-        public Cat(int id, string name, int age, double weight, string breed) : base(id, name, age, weight){
+        public Cat(string name, int age, double weight, string breed) : base(name, age, weight){
             Breed = breed;
         }
         public override string Species => "Kot";

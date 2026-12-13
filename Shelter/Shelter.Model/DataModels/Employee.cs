@@ -14,9 +14,8 @@ namespace Shelter.Model.DataModels
         public string Position { get; set; }
         public int Salary { get; set; }
         public AnimalShelter? CurrentShelter {  get; set; }
-        public Employee(int id, string firstName, string lastName, string position, int salary)
+        public Employee(string firstName, string lastName, string position, int salary)
         {
-            Id = id;
             FirstName = firstName;
             LastName = lastName;
             Position = position;

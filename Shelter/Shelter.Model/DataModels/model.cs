@@ -3,6 +3,7 @@
     public class ShelterNetwork
     {
         public List<AnimalShelter> Shelters = new();
+        public List<Employee> Employees = new();
 
         public void AddShelter(AnimalShelter shelter)
         {
