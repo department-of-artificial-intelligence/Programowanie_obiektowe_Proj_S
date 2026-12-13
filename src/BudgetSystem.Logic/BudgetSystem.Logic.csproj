@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\BudgetSystem.DAL\BudgetSystem.DAL.csproj" />
+    <ProjectReference Include="..\BudgetSystem.Model\BudgetSystem.Model.csproj" />
+    <ProjectReference Include="..\BudgetSystem.DTO\BudgetSystem.DTO.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

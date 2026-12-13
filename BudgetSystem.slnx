@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BudgetSystem.DAL/BudgetSystem.DAL.csproj" />
+    <Project Path="src/BudgetSystem.DTO/BudgetSystem.DTO.csproj" />
+    <Project Path="src/BudgetSystem.Logic/BudgetSystem.Logic.csproj" />
+    <Project Path="src/BudgetSystem.Model/BudgetSystem.Model.csproj" />
+    <Project Path="src/BudgetSystem.UI.ConsoleApp/BudgetSystem.UI.ConsoleApp.csproj" />
+    <Project Path="src/BudgetSystem.Utils/BudgetSystem.Utils.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BudgetSystem.Tests/BudgetSystem.Tests.csproj" />
+  </Folder>
+</Solution>
