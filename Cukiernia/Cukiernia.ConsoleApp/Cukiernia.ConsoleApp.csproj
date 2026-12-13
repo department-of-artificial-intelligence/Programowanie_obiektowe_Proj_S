@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cukiernia.Model\Cukiernia.Model.csproj" />
+    <ProjectReference Include="..\Cukiernia.DAL\Cukiernia.DAL.csproj" />
+    <ProjectReference Include="..\Cukiernia.Services\Cukiernia.Services.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
