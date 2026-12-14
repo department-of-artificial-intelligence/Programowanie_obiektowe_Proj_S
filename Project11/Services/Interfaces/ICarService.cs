@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace Services.Interfaces
 {
-    internal interface ICarService
+    public interface ICarService
     {
+
     }
 }
