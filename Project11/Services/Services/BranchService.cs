@@ -23,8 +23,34 @@ namespace Services.Services
 
         public async Task<List<BranchDto>> GetAllAsync()
         {
-            var branches = await _dbContext.Branches.AsNoTracking().ToListAsync();
+            var branches = await _dbContext.Branches.ToListAsync();
             return branches.Select(b => b.ToDto()).ToList();
+        }
+        public async Task<BranchDto> GetByIdAsync(int id)
+        {
+            var branch = await _dbContext.Branches.FirstOrDefaultAsync(b => b.Id == id);
+            return branch?.ToDto();
+        }
+        public async Task<BranchDto> CreateAsync(CreateBranchDto dto)
+        {
+            var branch = dto.ToEntity();
+            _dbContext.Branches.Add(branch);
+            await _dbContext.SaveChangesAsync();
+            return branch?.ToDto();
+        }
+        public async Task UpdateAsync(int id, UpdateBranchDto dto)
+        {
+            var branch = await _dbContext.Branches.FirstOrDefaultAsync(b => b.Id == id);
+            if (branch == null) throw new Exception("Null");
+            branch.UpdateEntity(dto);
+            await _dbContext.SaveChangesAsync();
+        }
+        public async Task DeleteAsync(int id)
+        {
+            var branch = await _dbContext.Branches.FindAsync(id);
+            if (branch == null) throw new Exception("Null");
+            _dbContext.Branches.Remove(branch);
+            await _dbContext.SaveChangesAsync();
         }
 
         public async Task AddEmployeeToBranchAsync(int branchId, int employeeId)
@@ -37,16 +63,6 @@ namespace Services.Services
             branch.Employees.Add(employee);
             await _dbContext.SaveChangesAsync();
         }
-        public async Task RemoveEmployeeFromBranchAsync(int branchId, int employeeId)
-        {
-            var branch = await _dbContext.Branches.Include(b => b.Employees).FirstOrDefaultAsync(b => b.Id == branchId)
-                ?? throw new KeyNotFoundException("NotFound");
-            var employee = await _dbContext.Employees.FindAsync(employeeId)
-                ?? throw new KeyNotFoundException("NotFound");
-            if (!branch.Employees.Any(e => e.Id == employeeId)) throw new Exception("NotInTheList");
-            branch.Employees.Remove(employee);
-            await _dbContext.SaveChangesAsync();
-        }
         public async Task AddCarToBranchAsync(int branchId, int carId)
         {
             var branch = await _dbContext.Branches.Include(b => b.Cars).FirstOrDefaultAsync(b => b.Id == branchId)
@@ -57,16 +73,5 @@ namespace Services.Services
             branch.Cars.Add(car);
             await _dbContext.SaveChangesAsync();
         }
-        public async Task RemoveCarFromBranchAsync(int branchId, int carId)
-        {
-            var branch = await _dbContext.Branches.Include(b => b.Cars).FirstOrDefaultAsync(b => b.Id == branchId)
-                ?? throw new KeyNotFoundException("NotFound");
-            var car = await _dbContext.Cars.FindAsync(carId)
-                ?? throw new KeyNotFoundException("NotFound");
-            if (!branch.Cars.Any(c => c.Id == carId)) throw new Exception("NotInTheList");
-            branch.Cars.Remove(car);
-            await _dbContext.SaveChangesAsync();
-        }
-
     }
 }

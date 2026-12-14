@@ -11,14 +11,12 @@ namespace Services.Interfaces
     public interface IBranchService
     {
         Task<List<BranchDto>> GetAllAsync();
-        Task<BranchDto> GetByIdAsync(int id);
+        Task<BranchDto?> GetByIdAsync(int id);
         Task<BranchDto> CreateAsync(CreateBranchDto dto);
-        Task<BranchDto> UpdateAsync(UpdateBranchDto dto);
+        Task UpdateAsync(int id, UpdateBranchDto dto);
         Task DeleteAsync(int id);
 
         Task AddEmployeeToBranchAsync(int branchId, int employeeId);
-        Task RemoveEmployeeFromBranchAsync(int branchId, int employeeId);
         Task AddCarToBranchAsync(int branchId, int carId);
-        Task RemoveCarFromBranchAsync(int branchId, int carId);
     }
 }
