@@ -95,7 +95,6 @@ namespace Project1
                     var branches = await branchService.GetAllAsync();
                     foreach (var b in branches)
                     {
-                        //Console.WriteLine($"ID: {b.Id} | {b.Name} | Address: {b.Address}");
                         b.DisplayInfo();
                     }
                     break;
@@ -148,7 +147,6 @@ namespace Project1
                     foreach (var c in allCars)
                     {
                         c.DisplayInfo();
-                        //Console.WriteLine($"ID: {c.Id} | {c.Model} | Power: {c.EnginePower} | Price/hr: {c.PricePerHour} | Status: {c.Status} | Branch ID: {c.BranchId}");
                     }
                     break;
 
@@ -156,8 +154,8 @@ namespace Project1
                     var availableCars = await carService.GetAvailableCarsAsync();
                     foreach (var c in availableCars)
                     {
-                        c.DisplayInfo();
-                        //Console.WriteLine($"ID: {c.Id} | {c.Model} | Power: {c.EnginePower} | Price/hr: {c.PricePerHour}");
+                        //c.DisplayInfo();
+                        Console.WriteLine($"ID: {c.Id} | {c.Model} | Power: {c.EnginePower} | Price/hr: {c.PricePerHour}");
                     }
                     break;
 
@@ -204,8 +202,7 @@ namespace Project1
                     var customers = await customerService.GetAllAsync();
                     foreach (var c in customers)
                     {
-                        c.Displayinfo();
-                        //Console.WriteLine($"ID: {c.Id} | {c.FirstName} {c.LastName} | Phone: {c.PhoneNumber} | License: {c.DriverLicense}");
+                        c.DisplayInfo();
                     }
                     break;
 
@@ -256,7 +253,6 @@ namespace Project1
                     foreach (var e in employees)
                     {
                         e.DisplayInfo();
-                        //Console.WriteLine($"ID: {e.Id} | {e.FirstName} {e.LastName} | Position: {e.Position} | Salary: {e.Salary} | Branch ID: {e.BranchId}");
                     }
                     break;
 
@@ -316,7 +312,6 @@ namespace Project1
                     foreach (var r in rentals)
                     {
                         r.DisplayInfo();
-                        //Console.WriteLine($"ID: {r.Id} | Car ID: {r.CarId} | Customer ID: {r.CustomerId} | Start: {r.StartDate:g} | Total: {r.TotalPrice}");
                     }
                     break;
 
@@ -324,8 +319,8 @@ namespace Project1
                     var activeRentals = await rentalService.GetActiveRentalsAsync();
                     foreach (var r in activeRentals)
                     {
-                        r.DisplayInfo();
-                        //Console.WriteLine($"ID: {r.Id} | Car ID: {r.CarId} | Customer ID: {r.CustomerId} | Start: {r.StartDate:g}");
+                        //r.DisplayInfo();
+                        Console.WriteLine($"ID: {r.Id} | Car ID: {r.CarId} | Customer ID: {r.CustomerId} | Start: {r.StartDate:g}");
                     }
                     break;
 

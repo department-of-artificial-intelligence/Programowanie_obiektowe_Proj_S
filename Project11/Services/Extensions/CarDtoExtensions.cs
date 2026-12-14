@@ -8,11 +8,11 @@ using Services.DTO.Car;
 
 namespace Services.Extensions
 {
-    public static class CarExtensions
+    public static class CarDtoExtensions
     {
         public static void DisplayInfo(this CarDto car)
         {
-            Console.WriteLine($"CarInfo:{car.Id}/{car.Model}/{car.EnginePower}/{car.PricePerHour}/{car.Status}/{car.BranchId}");
+            Console.WriteLine($"ID: {car.Id} | {car.Model} | Power: {car.EnginePower} | Price/hr: {car.PricePerHour} | Status: {car.Status} | Branch ID: {car.BranchId}");
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Services.Extensions
     {
         public static void DisplayInfo(this BranchDto branch)
         {
-            Console.WriteLine($"BranchInfo:{branch.Id}/{branch.Name}/{branch.Address}/{branch.City}/{branch.PhoneNumber}/{branch.OpeningHours}");
+             Console.WriteLine($"ID: {branch.Id} | {branch.Name} | Address: {branch.Address}");
         }
     }
 }
