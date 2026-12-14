@@ -7,7 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\DomowyBudzet.DAL\DomowyBudzet.DAL.csproj" />
     <ProjectReference Include="..\DomowyBudzet.DTOs\DomowyBudzet.DTO.csproj" />
+    <ProjectReference Include="..\DomowyBudzet.Mapping\DomowyBudzet.Mapping.csproj" />
     <ProjectReference Include="..\DomowyBudzet.Model\DomowyBudzet.Model.csproj" />
     <ProjectReference Include="..\DomowyBudzet.Utils\DomowyBudzet.Utils.csproj" />
   </ItemGroup>

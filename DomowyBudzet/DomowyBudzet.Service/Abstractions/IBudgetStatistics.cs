@@ -1,14 +1,9 @@
-﻿using DomowyBudzet.Model.DataModels;
+﻿using DomowyBudzet.DTO.Results;
+using DomowyBudzet.Model.DataModels;
 
 namespace DomowyBudzet.Service.Abstractions;
 
 public interface IBudgetStatistics {
-    decimal AvgByCategory(CategoryType categoryType, TransactionType? transactionType = null);
-    decimal AvgByType(TransactionType type);
-    decimal MaxByCategory(CategoryType categoryType, TransactionType? transactionType = null);
-    decimal MaxByType(TransactionType type);
-    decimal MinByCategory(CategoryType categoryType, TransactionType? transactionType = null);
-    decimal MinByType(TransactionType type);
-    decimal SumByCategory(CategoryType categoryType, TransactionType? transactionType = null);
-    decimal SumByType(TransactionType type);
+    IList<BudgetStatisticsTypeResult> GetStatisticsByType();
+    IList<BudgetStatisticsCategoryResult> GetStatisticsByCategory(TransactionType transactionType);
 }

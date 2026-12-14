@@ -2,8 +2,8 @@
 
 namespace DomowyBudzet.DTO.DTOs;
 
-public class AddTransactionDto{
+public class TransactionAdd {
     public decimal Amount { get; set; }
-    public CategoryType Category { get; set; }
     public TransactionType Type { get; set; }
+    public int CategoryId { get; set; }
 }

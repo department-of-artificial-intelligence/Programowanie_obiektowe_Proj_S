@@ -1,62 +1,33 @@
-﻿using DomowyBudzet.Model.DataModels;
+﻿using DomowyBudzet.DAL;
+using DomowyBudzet.DTO.Results;
+using DomowyBudzet.Model.DataModels;
 using DomowyBudzet.Service.Abstractions;
-using DomowyBudzet.Utils;
+using Microsoft.EntityFrameworkCore;
 
 namespace DomowyBudzet.Service.Implementations;
 
-public class BudgetStatistics : IBudgetStatistics {
-    private IEnumerable<Transaction> Transactions { get; }
+public class BudgetStatistics : BaseService, IBudgetStatistics {
+    public BudgetStatistics(AppDbContext appDbContext): base(appDbContext) { }
 
-    /*
-    public BudgetStatistics() {
-        Transactions = [];
-    }
-    public BudgetStatistics(IEnumerable<Transaction> transactions) {
-        ArgumentNullException.ThrowIfNull(transactions, "List of transactions has to be initialized (can't be null)");
-
-        Transactions = transactions;
-    }
-    */
-    public BudgetStatistics(IBudgetManager budgetManager) {
-        ArgumentNullException.ThrowIfNull(budgetManager, "BudgetManager has to be initialized (can't be null)");
-
-        Transactions = budgetManager.Transactions;
+    public IList<BudgetStatisticsTypeResult> GetStatisticsByType() {
+        return _appDbContext.Transactions.AsNoTracking().GroupBy(x => x.Type).Select(x => new BudgetStatisticsTypeResult {
+            Type = x.Key,
+            TotalAmount = x.Sum(y => y.Amount),
+            AverageAmount = x.Average(y => y.Amount),
+            MaxAmount = x.Max(y => y.Amount),
+            MinAmount = x.Min(y => y.Amount),
+            TransactionsCount = x.Count()
+        }).ToList();
     }
 
-    public decimal SumByType(TransactionType type) {
-        return Transactions.Where(x => x.Type == type).Sum(x => x.Amount);
-    }
-    public decimal AvgByType(TransactionType type) {
-        return Transactions.Where(x => x.Type == type).Select(x => x.Amount).DefaultIfEmpty(0m).Average();
-    }
-    public decimal MaxByType(TransactionType type) {
-        return Transactions.Where(x => x.Type == type).Select(x => x.Amount).DefaultIfEmpty(0m).Max();
-    }
-    public decimal MinByType(TransactionType type) {
-        return Transactions.Where(x => x.Type == type).Select(x => x.Amount).DefaultIfEmpty(0m).Min();
-    }
-    public decimal SumByCategory(CategoryType categoryType, TransactionType? transactionType = null) {
-        if (transactionType is not null)
-            return Transactions.Where(x => x.Category.Type == categoryType && x.Type == transactionType).Sum(x => x.Amount);
-        else
-            return Transactions.Where(x => x.Category.Type == categoryType).Sum(x => x.GetSignedAmount());
-    }
-    public decimal AvgByCategory(CategoryType categoryType, TransactionType? transactionType = null) {
-        if (transactionType is not null)
-            return Transactions.Where(x => x.Category.Type == categoryType && x.Type == transactionType).Select(x => x.Amount).DefaultIfEmpty(0m).Average();
-        else
-            return Transactions.Where(x => x.Category.Type == categoryType).Select(x => x.GetSignedAmount()).DefaultIfEmpty(0m).Average();
-    }
-    public decimal MaxByCategory(CategoryType categoryType, TransactionType? transactionType = null) {
-        if (transactionType is not null)
-            return Transactions.Where(x => x.Category.Type == categoryType && x.Type == transactionType).Select(x => x.Amount).DefaultIfEmpty(0m).Max();
-        else
-            return Transactions.Where(x => x.Category.Type == categoryType).Select(x => x.GetSignedAmount()).DefaultIfEmpty(0m).Max();
-    }
-    public decimal MinByCategory(CategoryType categoryType, TransactionType? transactionType = null) {
-        if (transactionType is not null)
-            return Transactions.Where(x => x.Category.Type == categoryType && x.Type == transactionType).Select(x => x.Amount).DefaultIfEmpty(0m).Min();
-        else
-            return Transactions.Where(x => x.Category.Type == categoryType).Select(x => x.GetSignedAmount()).DefaultIfEmpty(0m).Min();
+    public IList<BudgetStatisticsCategoryResult> GetStatisticsByCategory(TransactionType transactionType) {
+        return _appDbContext.Transactions.AsNoTracking().Where(x => x.Type == transactionType).GroupBy(x => x.Category.Type).Select(x => new BudgetStatisticsCategoryResult {
+            Category = x.Key,
+            TotalAmount = x.Sum(y => y.Amount),
+            AverageAmount = x.Average(y => y.Amount),
+            MaxAmount = x.Max(y => y.Amount),
+            MinAmount = x.Min(y => y.Amount),
+            TransactionsCount = x.Count()
+        }).ToList();
     }
 }
