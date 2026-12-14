@@ -36,7 +36,7 @@ namespace Services.Services
             var branch = dto.ToEntity();
             _dbContext.Branches.Add(branch);
             await _dbContext.SaveChangesAsync();
-            return branch?.ToDto();
+            return branch.ToDto();
         }
         public async Task UpdateAsync(int id, UpdateBranchDto dto)
         {

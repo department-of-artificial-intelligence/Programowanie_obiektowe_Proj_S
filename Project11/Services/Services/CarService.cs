@@ -45,7 +45,7 @@ namespace Services.Services
             var car = dto.ToEntity();
             _dbContext.Cars.Add(car);
             await _dbContext.SaveChangesAsync();
-            return car?.ToDto();
+            return car.ToDto();
         }
         public async Task UpdateAsync(int id, UpdateCarDto dto)
         {
