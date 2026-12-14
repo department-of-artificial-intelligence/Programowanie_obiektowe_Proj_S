@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BikeRental.DAL\BikeRental.DAL.csproj" />
+    <ProjectReference Include="..\BikeRental.DTO\BikeRental.DTO.csproj" />
+    <ProjectReference Include="..\BikeRental.Extensions\BikeRental.Extensions.csproj" />
+    <ProjectReference Include="..\BikeRental.Model\BikeRental.Model.csproj" />
+    <ProjectReference Include="..\BikeRental.Services\BikeRental.Services.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.34" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

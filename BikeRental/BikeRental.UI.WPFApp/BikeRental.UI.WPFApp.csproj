@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BikeRental.DAL\BikeRental.DAL.csproj" />
+    <ProjectReference Include="..\BikeRental.DTO\BikeRental.DTO.csproj" />
+    <ProjectReference Include="..\BikeRental.Extensions\BikeRental.Extensions.csproj" />
+    <ProjectReference Include="..\BikeRental.Model\BikeRental.Model.csproj" />
+    <ProjectReference Include="..\BikeRental.Services\BikeRental.Services.csproj" />
+  </ItemGroup>
+</Project>
