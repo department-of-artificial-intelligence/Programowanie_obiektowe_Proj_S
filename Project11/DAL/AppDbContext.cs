@@ -20,7 +20,11 @@ namespace DAL
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=CarRentalDb;Trusted_Connection=True;");
+            optionsBuilder.UseSqlServer(
+                @"Server=(localdb)\MSSQLLocalDB;
+                Database=RentalServiceDb_DmytroHotsa;
+                Trusted_Connection=True;
+                TrustServerCertificate=True");
         }
     }
 }
