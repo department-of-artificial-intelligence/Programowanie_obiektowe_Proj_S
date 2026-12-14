@@ -5,7 +5,6 @@ using Services.DTO.Car;
 using Services.DTO.Customer;
 using Services.DTO.Employee;
 using Services.DTO.Rental;
-using Services.Extensions;
 using Services.Interfaces;
 using Services.Services;
 using System;
@@ -149,7 +148,7 @@ namespace Project1
                     var allCars = await carService.GetAllAsync();
                     foreach (var c in allCars)
                     {
-                        c.DisplayInfo();
+                        Console.WriteLine($"ID: {c.Id} | {c.Model} | Power: {c.EnginePower} | Price/hr: {c.PricePerHour} | Status: {c.Status} | Branch ID: {c.BranchId}");
                     }
                     break;
 
