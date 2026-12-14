@@ -25,7 +25,7 @@ namespace Services.Mapping
         }
         public static Branch ToEntity(this CreateBranchDto dto)
         {
-            return new Branch(0, dto.Name, dto.Address, dto.City, dto.PhoneNumber, dto.OpeningHours);
+            return new Branch(dto.Name, dto.Address, dto.City, dto.PhoneNumber, dto.OpeningHours);
         }
         public static void UpdateEntity(this Branch branch, UpdateBranchDto dto)
         {

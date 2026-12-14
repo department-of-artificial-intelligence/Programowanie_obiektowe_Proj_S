@@ -11,7 +11,7 @@ namespace Services.Extensions
     {
         public static void DisplayInfo(this Car car)
         {
-            Console.WriteLine($"CarInfo:{car.Id}/{car.Model}/{car.EnginePower}/{car.PricePerHour}/{car.Status}");
+            Console.WriteLine($"CarInfo:{car.Id}/{car.Model}/{car.EnginePower}/{car.PricePerHour}/{car.Status}/{car.BranchId}");
         }
     }
 }

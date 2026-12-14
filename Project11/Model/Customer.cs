@@ -22,7 +22,7 @@ namespace Project1.Model
         {
             DriverLicense = "NoDriverLicense";
         }
-        public Customer(int id, string firstName, string lastName, string email, string phoneNumber, string driverLicense) : base(0, firstName, lastName, email, phoneNumber)
+        public Customer(string firstName, string lastName, string email, string phoneNumber, string driverLicense) : base(0, firstName, lastName, email, phoneNumber)
         {
             DriverLicense = driverLicense;
         }
