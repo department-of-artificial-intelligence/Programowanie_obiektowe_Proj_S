@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BikeRental.ConsoleApp;
 
-internal sealed class RentalMenu(BikeRentalManager rentals, StatisticsService statistics)
+internal class RentalMenu(BikeRentalManager rentals, StatisticsService statistics)
 {
     public void Run()
     {

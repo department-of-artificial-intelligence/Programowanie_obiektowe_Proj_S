@@ -8,7 +8,7 @@ using BikeRental.Extensions;
 
 namespace BikeRental.Services;
 
-public sealed class StatisticsService(BikeRentalManager rentals)
+public class StatisticsService(BikeRentalManager rentals)
 {
     public OverviewDto GetOverview()
     {

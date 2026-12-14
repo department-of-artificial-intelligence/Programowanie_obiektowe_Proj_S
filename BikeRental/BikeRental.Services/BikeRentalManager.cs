@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BikeRental.Services;
 
-public sealed class BikeRentalManager(
+public class BikeRentalManager(
     IDbContextFactory<BikeRentalContext> contexts,
     IRentalPriceCalculator priceCalculator,
     TimeProvider clock)

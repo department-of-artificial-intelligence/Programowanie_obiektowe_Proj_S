@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BikeRental.DAL;
 
-public sealed class BikeRentalContextFactory : IDbContextFactory<BikeRentalContext>
+public class BikeRentalContextFactory : IDbContextFactory<BikeRentalContext>
 {
     private readonly DbContextOptions<BikeRentalContext> _options;
 
