@@ -5,6 +5,7 @@ using Services.DTO.Car;
 using Services.DTO.Customer;
 using Services.DTO.Employee;
 using Services.DTO.Rental;
+using Services.Extensions;
 using Services.Interfaces;
 using Services.Services;
 using System;
@@ -94,7 +95,8 @@ namespace Project1
                     var branches = await branchService.GetAllAsync();
                     foreach (var b in branches)
                     {
-                        Console.WriteLine($"ID: {b.Id} | {b.Name} | Address: {b.Address}");
+                        //Console.WriteLine($"ID: {b.Id} | {b.Name} | Address: {b.Address}");
+                        b.DisplayInfo();
                     }
                     break;
 
@@ -145,7 +147,8 @@ namespace Project1
                     var allCars = await carService.GetAllAsync();
                     foreach (var c in allCars)
                     {
-                        Console.WriteLine($"ID: {c.Id} | {c.Model} | Power: {c.EnginePower} | Price/hr: {c.PricePerHour} | Status: {c.Status} | Branch ID: {c.BranchId}");
+                        c.DisplayInfo();
+                        //Console.WriteLine($"ID: {c.Id} | {c.Model} | Power: {c.EnginePower} | Price/hr: {c.PricePerHour} | Status: {c.Status} | Branch ID: {c.BranchId}");
                     }
                     break;
 
@@ -153,7 +156,8 @@ namespace Project1
                     var availableCars = await carService.GetAvailableCarsAsync();
                     foreach (var c in availableCars)
                     {
-                        Console.WriteLine($"ID: {c.Id} | {c.Model} | Power: {c.EnginePower} | Price/hr: {c.PricePerHour}");
+                        c.DisplayInfo();
+                        //Console.WriteLine($"ID: {c.Id} | {c.Model} | Power: {c.EnginePower} | Price/hr: {c.PricePerHour}");
                     }
                     break;
 
@@ -200,7 +204,8 @@ namespace Project1
                     var customers = await customerService.GetAllAsync();
                     foreach (var c in customers)
                     {
-                        Console.WriteLine($"ID: {c.Id} | {c.FirstName} {c.LastName} | Phone: {c.PhoneNumber} | License: {c.DriverLicense}");
+                        c.Displayinfo();
+                        //Console.WriteLine($"ID: {c.Id} | {c.FirstName} {c.LastName} | Phone: {c.PhoneNumber} | License: {c.DriverLicense}");
                     }
                     break;
 
@@ -250,7 +255,8 @@ namespace Project1
                     var employees = await employeeService.GetAllAsync();
                     foreach (var e in employees)
                     {
-                        Console.WriteLine($"ID: {e.Id} | {e.FirstName} {e.LastName} | Position: {e.Position} | Salary: {e.Salary} | Branch ID: {e.BranchId}");
+                        e.DisplayInfo();
+                        //Console.WriteLine($"ID: {e.Id} | {e.FirstName} {e.LastName} | Position: {e.Position} | Salary: {e.Salary} | Branch ID: {e.BranchId}");
                     }
                     break;
 
@@ -309,7 +315,8 @@ namespace Project1
                     var rentals = await rentalService.GetAllAsync();
                     foreach (var r in rentals)
                     {
-                        Console.WriteLine($"ID: {r.Id} | Car ID: {r.CarId} | Customer ID: {r.CustomerId} | Start: {r.StartDate:g} | Total: {r.TotalPrice}");
+                        r.DisplayInfo();
+                        //Console.WriteLine($"ID: {r.Id} | Car ID: {r.CarId} | Customer ID: {r.CustomerId} | Start: {r.StartDate:g} | Total: {r.TotalPrice}");
                     }
                     break;
 
@@ -317,7 +324,8 @@ namespace Project1
                     var activeRentals = await rentalService.GetActiveRentalsAsync();
                     foreach (var r in activeRentals)
                     {
-                        Console.WriteLine($"ID: {r.Id} | Car ID: {r.CarId} | Customer ID: {r.CustomerId} | Start: {r.StartDate:g}");
+                        r.DisplayInfo();
+                        //Console.WriteLine($"ID: {r.Id} | Car ID: {r.CarId} | Customer ID: {r.CustomerId} | Start: {r.StartDate:g}");
                     }
                     break;
 
