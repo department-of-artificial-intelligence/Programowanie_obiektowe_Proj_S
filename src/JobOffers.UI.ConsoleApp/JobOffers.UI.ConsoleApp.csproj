@@ -1,5 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <ProjectReference Include="..\JobOffers.DAL\JobOffers.DAL.csproj" />
+    <ProjectReference Include="..\JobOffers.DTO\JobOffers.DTO.csproj" />
+    <ProjectReference Include="..\JobOffers.Logic\JobOffers.Logic.csproj" />
+    <ProjectReference Include="..\JobOffers.Model\JobOffers.Model.csproj" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>

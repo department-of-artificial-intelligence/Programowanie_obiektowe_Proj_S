@@ -18,4 +18,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\JobOffers.DAL\JobOffers.DAL.csproj" />
+    <ProjectReference Include="..\..\src\JobOffers.DTO\JobOffers.DTO.csproj" />
+    <ProjectReference Include="..\..\src\JobOffers.Logic\JobOffers.Logic.csproj" />
+    <ProjectReference Include="..\..\src\JobOffers.Model\JobOffers.Model.csproj" />
+  </ItemGroup>
+
 </Project>
