@@ -10,9 +10,6 @@ namespace Korepetycje.Services.Mapping
 {
     public static class ActivityMapping
     {
-        public static ActivityDTO ToDTO(this Activity activity)
-        {
-
-        }
+        //public static ActivityDTO ToDTO(this Activity activity)
     }
 }
