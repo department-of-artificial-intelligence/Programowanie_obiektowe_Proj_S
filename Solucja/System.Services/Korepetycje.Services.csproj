@@ -8,7 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="DTO\" />
+    <ProjectReference Include="..\Projekt.Model\Korepetycje.Model.csproj" />
+    <ProjectReference Include="..\System.DAL\Korepetycje.DAL.csproj" />
   </ItemGroup>
 
 </Project>

@@ -7,7 +7,7 @@ namespace Korepetycje.Console
 {
     internal class Program
     {
-        static void Main()
+        public static void Main()
         {
             using var serviceProvider = new ServiceCollection()
                 .AddDbContext<AppDbContext>()

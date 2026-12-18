@@ -6,6 +6,6 @@ namespace Korepetycje.Model
 {
     public class Tutor : Person
     {
-        public string LevelOfEducation { get; set; }
+
     }
 }

@@ -9,7 +9,9 @@ namespace Korepetycje.Model
         public int Id { get; set; }
         public string Subject { get; set; }
         public DayOfWeek Day { get; set; }
-        public DateTime TimeOfStart { get; set; }
         public int Duration { get; set; } //in minutes
+        public DateTime TimeOfStart { get; set; }
+        public DateTime TimeOfEnd => TimeOfStart.AddMinutes(Duration);
+        public int ScheduleId { get; set; }
     }
 }
