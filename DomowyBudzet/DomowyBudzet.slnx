@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/DomowyBudzet.WPFApp/">
+    <Project Path="DomowyBudzet.Common/DomowyBudzet.Common.csproj" Id="99983193-1fc0-4c5f-8432-6b7c462a720a" />
+    <Project Path="DomowyBudzet.WPFApp/DomowyBudzet.WPFApp.csproj" Id="3e9eed32-f9d5-4722-8274-a6bae3ca3c4f" />
+  </Folder>
   <Project Path="DomowyBudzet.App/DomowyBudzet.App.csproj" />
   <Project Path="DomowyBudzet.DAL/DomowyBudzet.DAL.csproj" Id="a6f0b603-131e-45a6-ba18-955495a70afa" />
   <Project Path="DomowyBudzet.DTOs/DomowyBudzet.DTO.csproj" Id="ac5fdfbb-2181-42a8-ae9a-fb59044d3a12" />
