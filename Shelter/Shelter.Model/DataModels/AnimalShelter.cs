@@ -22,7 +22,6 @@ namespace Shelter.Model.DataModels
             Employees = new List<Employee>();
         }
 
-        // Asocjacja - schronisko przyjmuje zwierzę
         public void AddAnimal(Animal animal)
         {
             if (Animals.Contains(animal))

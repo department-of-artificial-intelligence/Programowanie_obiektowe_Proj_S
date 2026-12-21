@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 18
-VisualStudioVersion = 18.11.12306.390
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shelter.Model", "Shelter.Model\Shelter.Model.csproj", "{B21B65D3-1F58-41C0-859B-42464C8A0FD3}"
 EndProject
@@ -18,6 +18,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shelter.Utils", "Shelter.Extensions\Shelter.Utils.csproj", "{F4030188-9556-45CF-B965-0DF8E1496351}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shelter.DAL", "Shelter.DAL\Shelter.DAL.csproj", "{744EB60C-D139-40CE-BDF8-3CB6361AABFB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shelter.WpfApp", "Shelter.WpfApp\Shelter.WpfApp.csproj", "{0ADC4F87-598A-4243-ACD6-794845DB2FED}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -57,6 +59,10 @@ Global
 		{744EB60C-D139-40CE-BDF8-3CB6361AABFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{744EB60C-D139-40CE-BDF8-3CB6361AABFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{744EB60C-D139-40CE-BDF8-3CB6361AABFB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0ADC4F87-598A-4243-ACD6-794845DB2FED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0ADC4F87-598A-4243-ACD6-794845DB2FED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0ADC4F87-598A-4243-ACD6-794845DB2FED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0ADC4F87-598A-4243-ACD6-794845DB2FED}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
