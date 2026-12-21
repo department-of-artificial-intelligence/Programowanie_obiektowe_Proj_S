@@ -19,6 +19,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Project.Enums", "Project.En
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Project.Extensions", "Project.Extensions\Project.Extensions.csproj", "{DA420FE5-0548-4C32-B00F-17B1B9CAB070}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Project.WpfApp", "Project.WpfApp\Project.WpfApp.csproj", "{B2004EA7-0569-4184-A4EB-3873D5AAEC1F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "WPF", "WPF", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Project.Common", "Project.Common\Project.Common.csproj", "{6297A249-D92E-47FC-9EFE-F51A507095C2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,9 +63,21 @@ Global
 		{DA420FE5-0548-4C32-B00F-17B1B9CAB070}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DA420FE5-0548-4C32-B00F-17B1B9CAB070}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DA420FE5-0548-4C32-B00F-17B1B9CAB070}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2004EA7-0569-4184-A4EB-3873D5AAEC1F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2004EA7-0569-4184-A4EB-3873D5AAEC1F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2004EA7-0569-4184-A4EB-3873D5AAEC1F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2004EA7-0569-4184-A4EB-3873D5AAEC1F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6297A249-D92E-47FC-9EFE-F51A507095C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6297A249-D92E-47FC-9EFE-F51A507095C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6297A249-D92E-47FC-9EFE-F51A507095C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6297A249-D92E-47FC-9EFE-F51A507095C2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{B2004EA7-0569-4184-A4EB-3873D5AAEC1F} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{6297A249-D92E-47FC-9EFE-F51A507095C2} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F50883E9-6894-4766-8E59-40FB017055B1}
